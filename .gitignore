@@ -1,0 +1,26 @@
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# 环境变量
+.env
+
+# 后端
+backend/target/
+backend/uploads/
+uploads/
+*.log
+logs/
+
+# 前端
+frontend/node_modules/
+frontend/dist/
+frontend/*.local
+*.tsbuildinfo
+
+# 本地临时验证目录（临时 MySQL 数据、nginx 校验等）
+.tmp-verify/
+.tmp-nginx/

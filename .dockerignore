@@ -1,0 +1,10 @@
+# 根上下文（frontend/Dockerfile 使用）：排除无关目录与本地产物
+.git
+**/node_modules
+**/dist
+**/target
+backend/uploads
+.tmp-verify
+*.log
+.idea
+.vscode

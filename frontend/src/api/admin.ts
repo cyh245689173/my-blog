@@ -1,0 +1,124 @@
+import { del, get, post, put } from '@/api/http'
+import type { PageResult } from '@/api/http'
+import type {
+  AdminArticleDetailVO,
+  AdminArticleListVO,
+  AdminArticleQuery,
+  ArticleSaveRequest,
+  CategorySaveRequest,
+  CategoryVO,
+  MediaVO,
+  PhotoSaveRequest,
+  PhotoVO,
+  SettingsMap,
+  TagSaveRequest,
+  TagVO,
+  UploadVO,
+} from '@/api/types'
+
+// ==================== 文章管理 ====================
+
+export function fetchAdminArticles(
+  params: AdminArticleQuery = {},
+): Promise<PageResult<AdminArticleListVO>> {
+  return get<PageResult<AdminArticleListVO>>('/admin/articles', params)
+}
+
+export function fetchAdminArticleDetail(id: string): Promise<AdminArticleDetailVO> {
+  return get<AdminArticleDetailVO>(`/admin/articles/${encodeURIComponent(id)}`)
+}
+
+export function createAdminArticle(payload: ArticleSaveRequest): Promise<AdminArticleDetailVO> {
+  return post<AdminArticleDetailVO>('/admin/articles', payload)
+}
+
+export function updateAdminArticle(
+  id: string,
+  payload: ArticleSaveRequest,
+): Promise<AdminArticleDetailVO> {
+  return put<AdminArticleDetailVO>(`/admin/articles/${encodeURIComponent(id)}`, payload)
+}
+
+export function deleteAdminArticle(id: string): Promise<void> {
+  return del<void>(`/admin/articles/${encodeURIComponent(id)}`)
+}
+
+// ==================== 分类管理 ====================
+
+export function fetchAdminCategories(): Promise<CategoryVO[]> {
+  return get<CategoryVO[]>('/admin/categories')
+}
+
+export function createAdminCategory(payload: CategorySaveRequest): Promise<CategoryVO> {
+  return post<CategoryVO>('/admin/categories', payload)
+}
+
+export function updateAdminCategory(id: string, payload: CategorySaveRequest): Promise<CategoryVO> {
+  return put<CategoryVO>(`/admin/categories/${encodeURIComponent(id)}`, payload)
+}
+
+export function deleteAdminCategory(id: string): Promise<void> {
+  return del<void>(`/admin/categories/${encodeURIComponent(id)}`)
+}
+
+// ==================== 标签管理 ====================
+
+export function fetchAdminTags(): Promise<TagVO[]> {
+  return get<TagVO[]>('/admin/tags')
+}
+
+export function createAdminTag(payload: TagSaveRequest): Promise<TagVO> {
+  return post<TagVO>('/admin/tags', payload)
+}
+
+export function updateAdminTag(id: string, payload: TagSaveRequest): Promise<TagVO> {
+  return put<TagVO>(`/admin/tags/${encodeURIComponent(id)}`, payload)
+}
+
+export function deleteAdminTag(id: string): Promise<void> {
+  return del<void>(`/admin/tags/${encodeURIComponent(id)}`)
+}
+
+// ==================== 站点设置 ====================
+
+export function fetchAdminSettings(): Promise<SettingsMap> {
+  return get<SettingsMap>('/admin/settings')
+}
+
+export function updateAdminSettings(values: SettingsMap): Promise<SettingsMap> {
+  return put<SettingsMap>('/admin/settings', values)
+}
+
+// ==================== 媒体上传 ====================
+
+export function uploadImage(file: File): Promise<UploadVO> {
+  const formData = new FormData()
+  formData.append('file', file)
+  return post<UploadVO>('/admin/upload', formData)
+}
+
+export function fetchAdminMedia(params: { page?: number; size?: number } = {}): Promise<PageResult<MediaVO>> {
+  return get<PageResult<MediaVO>>('/admin/media', params)
+}
+
+export function deleteAdminMedia(id: string): Promise<void> {
+  return del<void>(`/admin/media/${encodeURIComponent(id)}`)
+}
+
+// ==================== 照片管理 ====================
+
+export function fetchAdminPhotos(): Promise<PhotoVO[]> {
+  return get<PhotoVO[]>('/admin/photos')
+}
+
+export function createAdminPhoto(payload: PhotoSaveRequest): Promise<PhotoVO> {
+  return post<PhotoVO>('/admin/photos', payload)
+}
+
+export function updateAdminPhoto(id: string, payload: PhotoSaveRequest): Promise<PhotoVO> {
+  return put<PhotoVO>(`/admin/photos/${encodeURIComponent(id)}`, payload)
+}
+
+export function deleteAdminPhoto(id: string): Promise<void> {
+  return del<void>(`/admin/photos/${encodeURIComponent(id)}`)
+}

@@ -1,0 +1,149 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "个人博客公开内容 API",
+    "description": "只读、无需密钥的公开内容端点，供订阅器、搜索引擎与 AI Agent 使用。所有 GET 端点允许任意来源跨域访问。",
+    "version": "1.0.0"
+  },
+  "servers": [{ "url": "/" }],
+  "paths": {
+    "/api/posts.json": {
+      "get": {
+        "summary": "文章元数据列表",
+        "description": "站点信息 + 全部已发布文章的元数据（标题、slug、链接、摘要、分类、标签、发布时间、字数、预计阅读时长等）",
+        "responses": {
+          "200": {
+            "description": "站点信息与文章元数据",
+            "content": { "application/json": { "schema": { "type": "object" } } }
+          }
+        }
+      }
+    },
+    "/api/posts.jsonl": {
+      "get": {
+        "summary": "全量文章 JSON Lines",
+        "description": "每行一个 JSON 对象，包含文章元数据与 contentMd（Markdown 正文）",
+        "responses": {
+          "200": {
+            "description": "NDJSON（application/x-ndjson）",
+            "content": { "application/x-ndjson": { "schema": { "type": "string" } } }
+          }
+        }
+      }
+    },
+    "/api/articles/{slug}.md": {
+      "get": {
+        "summary": "单篇文章 Markdown 原文",
+        "parameters": [
+          { "name": "slug", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Markdown 原文",
+            "content": { "text/markdown": { "schema": { "type": "string" } } }
+          },
+          "404": { "description": "草稿或不存在（code=40400）" }
+        }
+      }
+    },
+    "/api/articles": {
+      "get": {
+        "summary": "文章列表（分页 / 搜索 / 筛选）",
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1, "minimum": 1 } },
+          { "name": "size", "in": "query", "schema": { "type": "integer", "default": 10, "maximum": 50 } },
+          { "name": "keyword", "in": "query", "schema": { "type": "string" }, "description": "匹配标题 / 摘要 / 正文" },
+          { "name": "category", "in": "query", "schema": { "type": "string" }, "description": "分类 slug" },
+          { "name": "tag", "in": "query", "schema": { "type": "string" }, "description": "标签 slug" }
+        ],
+        "responses": {
+          "200": {
+            "description": "分页文章列表 { code, message, data: { list, total, page, size } }",
+            "content": { "application/json": { "schema": { "type": "object" } } }
+          }
+        }
+      }
+    },
+    "/api/photos": {
+      "get": {
+        "summary": "照片墙",
+        "responses": {
+          "200": {
+            "description": "照片列表 { code, message, data: [...] }",
+            "content": {
+              "application/json": {
+                "schema": { "type": "object", "properties": { "data": { "type": "array", "items": { "type": "object" } } } }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/index.json": {
+      "get": {
+        "summary": "公开内容 API 目录（自描述）",
+        "responses": {
+          "200": {
+            "description": "端点列表与内容数量统计",
+            "content": { "application/json": { "schema": { "type": "object" } } }
+          }
+        }
+      }
+    },
+    "/posts.md": {
+      "get": {
+        "summary": "文章列表 Markdown 索引",
+        "responses": {
+          "200": {
+            "description": "Markdown",
+            "content": { "text/markdown": { "schema": { "type": "string" } } }
+          }
+        }
+      }
+    },
+    "/rss.xml": {
+      "get": {
+        "summary": "RSS 2.0 全文订阅源",
+        "responses": {
+          "200": {
+            "description": "RSS XML",
+            "content": { "application/rss+xml": { "schema": { "type": "string" } } }
+          }
+        }
+      }
+    },
+    "/sitemap.xml": {
+      "get": {
+        "summary": "站点地图",
+        "responses": {
+          "200": {
+            "description": "Sitemap XML",
+            "content": { "application/xml": { "schema": { "type": "string" } } }
+          }
+        }
+      }
+    },
+    "/llms.txt": {
+      "get": {
+        "summary": "llms.txt：LLM 站点导航索引",
+        "responses": {
+          "200": {
+            "description": "纯文本（llmstxt.org 格式）",
+            "content": { "text/plain": { "schema": { "type": "string" } } }
+          }
+        }
+      }
+    },
+    "/llms-full.txt": {
+      "get": {
+        "summary": "llms-full.txt：全站内容（Markdown）",
+        "responses": {
+          "200": {
+            "description": "纯文本（站点信息 + 关于 + 全部文章正文）",
+            "content": { "text/plain": { "schema": { "type": "string" } } }
+          }
+        }
+      }
+    }
+  }
+}

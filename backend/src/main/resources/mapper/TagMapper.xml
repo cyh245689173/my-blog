@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.pixelblog.mapper.TagMapper">
+
+    <!-- 标签列表 + 每个标签下已发布文章数 -->
+    <select id="selectWithArticleCount" resultType="com.example.pixelblog.dto.response.TagVO">
+        SELECT t.id,
+               t.name,
+               t.slug,
+               COUNT(a.id) AS article_count
+        FROM tags t
+        LEFT JOIN article_tags rel ON rel.tag_id = t.id
+        LEFT JOIN articles a
+               ON a.id = rel.article_id
+              AND a.status = #{publishedStatus}
+              AND a.deleted = 0
+        GROUP BY t.id, t.name, t.slug
+        ORDER BY article_count DESC, t.id ASC
+    </select>
+
+</mapper>

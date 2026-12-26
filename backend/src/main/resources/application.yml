@@ -1,0 +1,69 @@
+server:
+  port: 8080
+  # 部署在 Nginx 反向代理后时，按 X-Forwarded-Proto / X-Forwarded-Host 还原请求协议与主机
+  # （RSS / sitemap / llms.txt 生成绝对链接依赖此项）
+  forward-headers-strategy: framework
+  tomcat:
+    # 上传超限时完整吞掉请求体，保证能返回统一 41300 JSON（默认 2MB 可能直接断开连接）
+    max-swallow-size: -1
+
+spring:
+  application:
+    name: pixel-blog
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://localhost:3306/pixel_blog?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${SPRING_DATASOURCE_USERNAME:pixel}
+    password: ${SPRING_DATASOURCE_PASSWORD:pixel123456}
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: false
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+  jackson:
+    date-format: yyyy-MM-dd'T'HH:mm:ss
+    time-zone: GMT+8
+
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+  type-aliases-package: com.example.pixelblog.entity
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+    db-config:
+      id-type: assign_id
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+    # 与 Knife4j 共用开关：生产环境设 KNIFE4J_ENABLE=false 时同时关闭 /v3/api-docs 与 Swagger UI
+    enabled: ${KNIFE4J_ENABLE:true}
+  swagger-ui:
+    enabled: ${KNIFE4J_ENABLE:true}
+
+knife4j:
+  enable: ${KNIFE4J_ENABLE:true}
+  setting:
+    language: zh_cn
+
+app:
+  jwt:
+    # HMAC-SHA256 签名密钥（至少 32 字节）；生产环境务必通过环境变量 JWT_SECRET 覆盖
+    secret: ${JWT_SECRET:please-change-me-to-a-long-random-secret-string-0123456789}
+    # Token 有效期（秒），默认 24 小时
+    expiration-seconds: ${JWT_EXPIRATION_SECONDS:86400}
+  upload:
+    dir: ${APP_UPLOAD_DIR:./uploads}
+    url-prefix: /uploads
+  cors:
+    allowed-origins: ${APP_CORS_ALLOWED_ORIGINS:http://localhost:5173}
