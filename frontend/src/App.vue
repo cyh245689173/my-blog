@@ -15,7 +15,7 @@ const navItems: NavItem[] = [
   { label: '分类', icon: '📒', to: '/categories' },
   { label: '标签', icon: '🔖', to: '/tags' },
   { label: '归档', icon: '🗓️', to: '/archives' },
-  { label: '照片', icon: '📷', to: '/photos' },
+  { label: '朋友圈', icon: '💬', to: '/moments' },
   { label: '关于', icon: '👤', to: '/about' },
 ]
 

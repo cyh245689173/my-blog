@@ -7,7 +7,7 @@ import com.example.pixelblog.dto.response.FeedArticleVO;
 import com.example.pixelblog.dto.response.TagBriefVO;
 import com.example.pixelblog.service.ArticleService;
 import com.example.pixelblog.service.CategoryService;
-import com.example.pixelblog.service.PhotoService;
+import com.example.pixelblog.service.MomentService;
 import com.example.pixelblog.service.SettingService;
 import com.example.pixelblog.service.TagService;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -46,7 +46,7 @@ public class FeedController {
     private static final int LLMS_SUMMARY_MAX = 80;
 
     private final ArticleService articleService;
-    private final PhotoService photoService;
+    private final MomentService momentService;
     private final CategoryService categoryService;
     private final TagService tagService;
     private final SettingService settingService;
@@ -102,7 +102,7 @@ public class FeedController {
         final StringBuilder sb = new StringBuilder(2048);
         sb.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
         sb.append("<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n");
-        for (final String path : List.of("/", "/categories", "/tags", "/archives", "/photos", "/about")) {
+        for (final String path : List.of("/", "/categories", "/tags", "/archives", "/moments", "/about")) {
             sb.append("  <url><loc>").append(escapeXml(base + path)).append("</loc></url>\n");
         }
         for (final FeedArticleVO article : articleService.listFeedArticles()) {
@@ -146,7 +146,7 @@ public class FeedController {
         sb.append("## 站点页面\n");
         sb.append("- [首页](").append(base).append("/): 文章列表与搜索\n");
         sb.append("- [文章列表 (Markdown)](").append(base).append("/posts.md): 全部文章的 Markdown 索引\n");
-        sb.append("- [照片墙](").append(base).append("/photos): 个人照片\n");
+        sb.append("- [朋友圈](").append(base).append("/moments): 生活动态与照片\n");
         sb.append("- [归档](").append(base).append("/archives): 按年份归档\n");
         sb.append("- [关于](").append(base).append("/about): 关于本站\n\n");
         sb.append("## 机器可读接口\n");
@@ -276,7 +276,7 @@ public class FeedController {
         result.put("baseUrl", base);
         final Map<String, Object> counts = new LinkedHashMap<>();
         counts.put("articles", articleService.countPublished());
-        counts.put("photos", photoService.count());
+        counts.put("moments", momentService.count());
         counts.put("categories", categoryService.count());
         counts.put("tags", tagService.count());
         result.put("counts", counts);
@@ -291,7 +291,7 @@ public class FeedController {
                 "文章列表的 Markdown 索引"));
         endpoints.add(endpoint("GET", "/api/articles?keyword=&category=&tag=&page=&size=",
                 "application/json", "文章列表（分页 / 搜索 / 筛选）"));
-        endpoints.add(endpoint("GET", "/api/photos", "application/json", "照片墙"));
+        endpoints.add(endpoint("GET", "/api/moments?page=&size=", "application/json", "朋友圈时间轴（分页）"));
         endpoints.add(endpoint("GET", "/rss.xml", "application/rss+xml", "RSS 2.0 全文订阅源"));
         endpoints.add(endpoint("GET", "/sitemap.xml", "application/xml", "站点地图"));
         endpoints.add(endpoint("GET", "/llms.txt", "text/plain", "LLM 站点导航索引"));

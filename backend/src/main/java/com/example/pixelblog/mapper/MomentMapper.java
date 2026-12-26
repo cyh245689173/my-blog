@@ -1,12 +1,12 @@
 package com.example.pixelblog.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.example.pixelblog.entity.Photo;
+import com.example.pixelblog.entity.Moment;
 import org.apache.ibatis.annotations.Mapper;
 
 /**
- * 照片墙 Mapper
+ * 朋友圈动态 Mapper
  */
 @Mapper
-public interface PhotoMapper extends BaseMapper<Photo> {
+public interface MomentMapper extends BaseMapper<Moment> {
 }

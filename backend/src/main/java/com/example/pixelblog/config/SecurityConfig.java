@@ -83,7 +83,7 @@ public class SecurityConfig {
                             .requestMatchers(HttpMethod.GET, "/uploads/**").permitAll()
                             // 前台公开接口
                             .requestMatchers(HttpMethod.GET, "/api/articles/**", "/api/categories", "/api/tags",
-                                    "/api/settings", "/api/photos",
+                                    "/api/settings", "/api/moments",
                                     "/api/posts.json", "/api/posts.jsonl", "/api/index.json").permitAll()
                             // 后台接口仅 ADMIN
                             .requestMatchers("/api/admin/**").hasRole(RoleConstants.ADMIN)

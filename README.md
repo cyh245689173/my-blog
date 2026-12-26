@@ -50,7 +50,7 @@ cd backend
 mvn spring-boot:run
 ```
 
-- 启动时 Flyway 自动执行 `V1__init_schema.sql`（8 张表）、`V2__seed_data.sql`（默认管理员、站点设置、示例分类/标签/文章）与 `V3__create_photos.sql`（照片墙表）
+- 启动时 Flyway 自动执行 `V1__init_schema.sql`（8 张表）、`V2__seed_data.sql`（默认管理员、站点设置、示例分类/标签/文章）、`V3__create_photos.sql`（照片墙表）与 `V4__convert_photos_to_moments.sql`（照片墙迁移为朋友圈 `moments` 表）
 - 健康检查：<http://localhost:8080/api/health>
 - 接口文档（Knife4j）：<http://localhost:8080/doc.html>
 
@@ -206,7 +206,7 @@ docker compose up -d --build
 - [x] 站点设置新增「外观」：**首页横幅背景图**、**博主头像**（白名单扩为 9 键，留空用默认渐变 / 站点名首字）
 - [x] 前端单测：Vitest + jsdom（`format` / `markdown` 共 12 个用例，`pnpm test`）
 
-### P3（对标 tw93.fun：内容分发 / 机器可读 / 照片墙）
+### P3（对标 tw93.fun：内容分发 / 机器可读 / 朋友圈）
 
 **内容分发与机器可读端点**（全部只读公开、无需密钥；只读 GET 端点 CORS 对任意来源开放）：
 
@@ -221,23 +221,23 @@ docker compose up -d --build
 | `GET /api/posts.jsonl` | 每行一篇文章（含 `contentMd`） |
 | `GET /api/index.json` | 公开 API 自描述目录（端点表 + 数量统计） |
 | `GET /openapi.json` | 公开内容 API 的 OpenAPI 3.0 描述（静态资源） |
-| `GET /api/photos` | 照片墙列表 |
+| `GET /api/moments?page=&size=` | 朋友圈时间轴（分页，时间倒序） |
 
 - 站点设置新增 `siteUrl`（可选）：配置后 RSS / Sitemap / llms 等使用其作为绝对链接前缀，留空按访问域名自动生成（Nginx 后依赖 `X-Forwarded-*`：已开启 `server.forward-headers-strategy: framework` 并在 Nginx 中透传）
 - 部署配套：`deploy/nginx/default.conf` 增加上述根路径的反代；`vite.config.ts` 开发代理同步加入
 
-**照片墙（对标 tw93 weekly「存自己的照片」）**
-- 新表 `photos`（Flyway `V3__create_photos.sql`）：标题、描述、拍摄地点、拍摄日期、图片地址、排序
-- 后台「照片管理」（`/admin/photos`）：添加 / 编辑（上传或从媒体库选图、标题、地点、日期、排序、描述）、删除
-- 前台「照片」页（`/photos`）：瀑布流照片墙（悬停显示标题 / 地点 / 日期）+ 灯箱（左右切换、ESC、计数）
+**朋友圈（对标 tw93 weekly「存自己的照片」升级而来）**
+- 新表 `moments`（Flyway `V4__convert_photos_to_moments.sql`，自动迁移旧照片数据并删除 `photos` 表）：文字内容（≤2000）、位置、图片地址数组（JSON，最多 9 张）；文字与图片至少一项
+- 后台「朋友圈管理」（`/admin/moments`）：发布 / 编辑 / 删除动态（多图上传或从媒体库多选、文字、位置），列表分页
+- 前台「朋友圈」页（`/moments`，旧 `/photos` 自动重定向）：垂直时间轴（圆点 + 连线，相对时间 + 绝对时间），支持纯文字 / 纯图片 / 图文动态；九宫格图片（1 张大图、2/4 张两列、其余三列），滚动到底自动加载下一页；图片点击放大（灯箱左右切换、ESC、计数）
 
 **阅读体验**
 - 文章详情显示「约 X 分钟 · Y 字」（中文字 / 英文词，300 字/分钟，前后端口径一致）
-- 图片灯箱：文章正文图片与照片墙点击放大（`ImageLightbox` 组件：键盘 ← / → / ESC、点击遮罩关闭、锁定页面滚动）
+- 图片灯箱：文章正文图片与朋友圈图片点击放大（`ImageLightbox` 组件：键盘 ← / → / ESC、点击遮罩关闭、锁定页面滚动）
 
-**P3 验证**：`mvn test` 93/93；`pnpm test` 15/15；`pnpm build` 通过；运行时 30 项检查全 PASS（rss / sitemap / robots / llms / posts.md / .md / posts.json(l) / index.json / openapi、公开只读端点 CORS `*` 且后台仍受限、siteUrl 生效与还原、照片 CRUD 与校验）；Flyway V1→V3 全量迁移通过；Vite 代理与页面 / 模块检查通过。
+**P3 验证**：`mvn test` 93/93；`pnpm test` 15/15；`pnpm build` 通过；运行时 30 项检查全 PASS（rss / sitemap / robots / llms / posts.md / .md / posts.json(l) / index.json / openapi、公开只读端点 CORS `*` 且后台仍受限、siteUrl 生效与还原、朋友圈 CRUD 与校验）；Flyway V1→V4 全量迁移通过（含旧照片数据迁移）；Vite 代理与页面 / 模块检查通过。
 
-**本期未做（保留为后续可选）**：列表「加载更多」交互、深色模式（需先把散落的颜色统一成 CSS 变量）、Redis 缓存 / 令牌黑名单、友链页、邮件订阅、中英双语。
+**本期未做（保留为后续可选）**：深色模式（需先把散落的颜色统一成 CSS 变量）、Redis 缓存 / 令牌黑名单、友链页、邮件订阅、中英双语。
 
 **验证**：`mvn test` 82/82 通过；`pnpm test` 12/12 通过；`pnpm build` 通过；运行时 17 项检查全 PASS（上下篇链路、正文深处关键词搜索、设置新键读写、媒体上传→删除后文件 404、测试数据已清理还原）。
 

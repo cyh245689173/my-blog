@@ -6,41 +6,34 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import lombok.Data;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
- * 照片墙实体（对应表 photos）
+ * 朋友圈动态实体（对应表 moments）
+ * <p>文字内容与图片列表至少一项非空；图片以 JSON 数组存储，最多 9 张</p>
  */
 @Data
-@TableName("photos")
-public class Photo {
+@TableName(value = "moments", autoResultMap = true)
+public class Moment {
 
     @TableId(type = IdType.ASSIGN_ID)
     private Long id;
 
-    /** 照片标题 */
-    private String title;
-
-    /** 描述（允许被清空 -> ALWAYS 策略） */
+    /** 文字内容（允许被清空 -> ALWAYS 策略） */
     @TableField(updateStrategy = FieldStrategy.ALWAYS)
-    private String description;
+    private String content;
 
-    /** 拍摄地点（允许被清空 -> ALWAYS 策略） */
+    /** 位置（允许被清空 -> ALWAYS 策略） */
     @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private String location;
 
-    /** 拍摄日期（允许被清空 -> ALWAYS 策略） */
-    @TableField(updateStrategy = FieldStrategy.ALWAYS)
-    private LocalDate shotAt;
-
-    /** 图片地址（/uploads/... 或外链） */
-    private String url;
-
-    /** 排序（越小越靠前） */
-    private Integer sort;
+    /** 图片地址数组（允许被清空 -> ALWAYS 策略；JSON 列） */
+    @TableField(typeHandler = JacksonTypeHandler.class, updateStrategy = FieldStrategy.ALWAYS)
+    private List<String> images;
 
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createdAt;

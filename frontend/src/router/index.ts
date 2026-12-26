@@ -60,11 +60,13 @@ const routes: RouteRecordRaw[] = [
     meta: { title: '归档', hero: true },
   },
   {
-    path: '/photos',
-    name: 'photos',
-    component: () => import('@/views/front/PhotosView.vue'),
-    meta: { title: '照片', hero: true },
+    path: '/moments',
+    name: 'moments',
+    component: () => import('@/views/front/MomentsView.vue'),
+    meta: { title: '朋友圈', hero: true },
   },
+  // 兼容旧「照片」入口
+  { path: '/photos', redirect: '/moments' },
   {
     path: '/about',
     name: 'about',
@@ -133,10 +135,10 @@ const routes: RouteRecordRaw[] = [
         meta: { title: '媒体库', layout: 'blank', requiresAdmin: true },
       },
       {
-        path: 'photos',
-        name: 'admin-photos',
-        component: () => import('@/views/admin/PhotoManageView.vue'),
-        meta: { title: '照片管理', layout: 'blank', requiresAdmin: true },
+        path: 'moments',
+        name: 'admin-moments',
+        component: () => import('@/views/admin/MomentManageView.vue'),
+        meta: { title: '朋友圈管理', layout: 'blank', requiresAdmin: true },
       },
     ],
   },

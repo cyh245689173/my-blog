@@ -1021,65 +1021,171 @@
     object-fit: cover;
   }
 
-  /* ---------- 照片墙（PhotosView） ---------- */
-  .photo-masonry {
-    columns: 1;
-    column-gap: 20px;
+  /* ---------- 朋友圈时间轴（MomentsView） ---------- */
+  .moment-container {
+    max-width: 680px;
+    margin: 0 auto;
   }
 
-  .photo-item {
+  .moment-timeline {
+    list-style: none;
+    margin: 0;
+    padding: 8px 0 0;
+  }
+
+  .moment-item {
     position: relative;
-    margin: 0 0 20px;
-    break-inside: avoid;
-    border-radius: 12px;
-    overflow: hidden;
-    cursor: zoom-in;
-    background-color: #ffffff;
-    box-shadow: 0 1px 20px -6px rgba(0, 0, 0, 0.35);
-    animation: hideToShow 0.6s ease-in-out;
+    margin-bottom: 24px;
+    padding-left: 44px;
   }
 
-  .photo-item img {
-    display: block;
-    width: 100%;
-    transition: transform 0.6s ease;
-  }
-
-  .photo-item:hover img {
-    transform: scale(1.06);
-  }
-
-  .photo-item figcaption {
+  /* 左侧时间轴轨道：圆点 + 竖线 */
+  .moment-rail {
     position: absolute;
+    top: 0;
+    bottom: -24px;
     left: 0;
-    right: 0;
+    width: 44px;
+  }
+
+  .moment-rail::before {
+    content: '';
+    position: absolute;
+    left: 17px;
+    top: 30px;
     bottom: 0;
-    padding: 28px 14px 10px;
-    background: linear-gradient(transparent, rgba(0, 0, 0, 0.68));
-    color: #ffffff;
-    opacity: 0;
-    transition: opacity 0.25s ease;
+    width: 2px;
+    background: linear-gradient(180deg, var(--lightGreen) 0%, #e8e8e8 100%);
+    border-radius: 2px;
   }
 
-  .photo-item:hover figcaption {
-    opacity: 1;
+  .moment-dot {
+    position: absolute;
+    left: 11px;
+    top: 26px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 4px solid var(--lightGreen);
+    box-shadow: 0 2px 6px rgba(75, 186, 150, 0.35);
+    z-index: 1;
   }
 
-  .photo-title {
-    font-size: 14px;
-    font-weight: 600;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  .moment-card {
+    padding: 20px 22px;
+    border-radius: 12px;
+    background-color: #ffffff;
   }
 
-  .photo-meta {
-    margin-top: 2px;
+  .moment-head {
     display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .moment-avatar {
+    flex: none;
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 22px;
+    background: linear-gradient(135deg, #fff3e0, #ffe0cc);
+    border: 1px solid #ffe6d5;
+  }
+
+  .moment-author {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--fontColor);
+    line-height: 1.4;
+  }
+
+  .moment-time {
     font-size: 12px;
-    opacity: 0.9;
+    color: var(--greyFont);
+  }
+
+  .moment-content {
+    margin-top: 12px;
+    font-size: 15px;
+    line-height: 1.9;
+    color: var(--fontColor);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  /* 九宫格：3 张及以上三列；2 / 4 张两列；1 张单列限宽 */
+  .moment-grid {
+    margin-top: 12px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    max-width: 480px;
+  }
+
+  .moment-grid.count-1 {
+    grid-template-columns: 1fr;
+    max-width: 320px;
+  }
+
+  .moment-grid.count-2,
+  .moment-grid.count-4 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .moment-grid img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 8px;
+    cursor: zoom-in;
+    transition: transform 0.25s ease, opacity 0.25s ease;
+  }
+
+  .moment-grid img:hover {
+    transform: scale(1.02);
+    opacity: 0.92;
+  }
+
+  .moment-location {
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--greyFont);
+  }
+
+  .moment-load {
+    padding: 12px 0 28px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--greyFont);
+  }
+
+  @media (max-width: 640px) {
+    .moment-item {
+      padding-left: 34px;
+    }
+
+    .moment-rail {
+      width: 34px;
+    }
+
+    .moment-rail::before {
+      left: 12px;
+    }
+
+    .moment-dot {
+      left: 7px;
+      width: 12px;
+      height: 12px;
+    }
+
+    .moment-card {
+      padding: 16px;
+    }
   }
 
   /* ---------- 图片灯箱（ImageLightbox） ---------- */
@@ -1562,24 +1668,5 @@
   .md-editor,
   .md-preview {
     height: 340px;
-  }
-}
-
-/* 照片墙瀑布流列数（响应式） */
-@media (min-width: 640px) {
-  .photo-masonry {
-    columns: 2;
-  }
-}
-
-@media (min-width: 1024px) {
-  .photo-masonry {
-    columns: 3;
-  }
-}
-
-@media (min-width: 1400px) {
-  .photo-masonry {
-    columns: 4;
   }
 }

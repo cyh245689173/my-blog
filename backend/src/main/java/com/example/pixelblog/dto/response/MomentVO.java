@@ -7,33 +7,29 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
- * 照片信息
+ * 朋友圈动态信息
  */
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class PhotoVO {
+public class MomentVO {
 
     @JsonSerialize(using = ToStringSerializer.class)
     private Long id;
 
-    private String title;
+    /** 文字内容（纯图片动态为空） */
+    private String content;
 
-    private String description;
-
+    /** 位置（可空） */
     private String location;
 
-    /** 拍摄日期 */
-    private LocalDate shotAt;
-
-    private String url;
-
-    private Integer sort;
+    /** 图片地址数组（纯文字动态为空） */
+    private List<String> images;
 
     private LocalDateTime createdAt;
 }

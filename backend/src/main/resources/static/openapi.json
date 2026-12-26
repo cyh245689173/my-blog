@@ -64,15 +64,19 @@
         }
       }
     },
-    "/api/photos": {
+    "/api/moments": {
       "get": {
-        "summary": "照片墙",
+        "summary": "朋友圈时间轴（分页）",
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1, "minimum": 1 } },
+          { "name": "size", "in": "query", "schema": { "type": "integer", "default": 10, "maximum": 50 } }
+        ],
         "responses": {
           "200": {
-            "description": "照片列表 { code, message, data: [...] }",
+            "description": "分页动态列表 { code, message, data: { list, total, page, size } }，每条含 content / location / images / createdAt",
             "content": {
               "application/json": {
-                "schema": { "type": "object", "properties": { "data": { "type": "array", "items": { "type": "object" } } } }
+                "schema": { "type": "object", "properties": { "data": { "type": "object" } } }
               }
             }
           }

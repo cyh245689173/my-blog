@@ -14,7 +14,7 @@ import java.util.List;
 /**
  * 跨域配置
  * <ul>
- *   <li>公开只读内容接口（文章 / 分类 / 标签 / 设置 / 照片 / 机器可读 API）：对任意来源开放 GET（便于第三方聚合与 AI Agent 读取）</li>
+ *   <li>公开只读内容接口（文章 / 分类 / 标签 / 设置 / 朋友圈 / 机器可读 API）：对任意来源开放 GET（便于第三方聚合与 AI Agent 读取）</li>
  *   <li>其余 /api/**（含后台管理接口）：仅允许 app.cors.allowed-origins 白名单</li>
  *   <li>注册 CorsConfigurationSource Bean 供 Spring Security 的 cors(withDefaults()) 使用，同时保留 MVC 配置</li>
  * </ul>
@@ -30,7 +30,7 @@ public class CorsConfig implements WebMvcConfigurer {
 
     /** 对任意来源开放的只读公开端点 */
     private static final List<String> PUBLIC_PATTERNS = List.of(
-            "/api/articles/**", "/api/categories", "/api/tags", "/api/settings", "/api/photos",
+            "/api/articles/**", "/api/categories", "/api/tags", "/api/settings", "/api/moments",
             "/api/posts.json", "/api/posts.jsonl", "/api/index.json");
 
     private final AppProperties appProperties;

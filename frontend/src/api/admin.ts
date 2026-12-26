@@ -8,8 +8,8 @@ import type {
   CategorySaveRequest,
   CategoryVO,
   MediaVO,
-  PhotoSaveRequest,
-  PhotoVO,
+  MomentSaveRequest,
+  MomentVO,
   SettingsMap,
   TagSaveRequest,
   TagVO,
@@ -105,20 +105,20 @@ export function deleteAdminMedia(id: string): Promise<void> {
   return del<void>(`/admin/media/${encodeURIComponent(id)}`)
 }
 
-// ==================== 照片管理 ====================
+// ==================== 朋友圈管理 ====================
 
-export function fetchAdminPhotos(): Promise<PhotoVO[]> {
-  return get<PhotoVO[]>('/admin/photos')
+export function fetchAdminMoments(params: { page?: number; size?: number } = {}): Promise<PageResult<MomentVO>> {
+  return get<PageResult<MomentVO>>('/admin/moments', params)
 }
 
-export function createAdminPhoto(payload: PhotoSaveRequest): Promise<PhotoVO> {
-  return post<PhotoVO>('/admin/photos', payload)
+export function createAdminMoment(payload: MomentSaveRequest): Promise<MomentVO> {
+  return post<MomentVO>('/admin/moments', payload)
 }
 
-export function updateAdminPhoto(id: string, payload: PhotoSaveRequest): Promise<PhotoVO> {
-  return put<PhotoVO>(`/admin/photos/${encodeURIComponent(id)}`, payload)
+export function updateAdminMoment(id: string, payload: MomentSaveRequest): Promise<MomentVO> {
+  return put<MomentVO>(`/admin/moments/${encodeURIComponent(id)}`, payload)
 }
 
-export function deleteAdminPhoto(id: string): Promise<void> {
-  return del<void>(`/admin/photos/${encodeURIComponent(id)}`)
+export function deleteAdminMoment(id: string): Promise<void> {
+  return del<void>(`/admin/moments/${encodeURIComponent(id)}`)
 }

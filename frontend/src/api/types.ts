@@ -201,25 +201,20 @@ export interface MediaVO {
   createdAt: string
 }
 
-// ==================== 照片墙 ====================
+// ==================== 朋友圈 ====================
 
-export interface PhotoVO {
+export interface MomentVO {
   id: string
-  title: string
-  description: string | null
+  /** 文字内容（纯图片动态为 null） */
+  content: string | null
   location: string | null
-  /** 拍摄日期 yyyy-MM-dd */
-  shotAt: string | null
-  url: string
-  sort: number
+  /** 图片地址数组（纯文字动态为空数组或 null） */
+  images: string[] | null
   createdAt: string
 }
 
-export interface PhotoSaveRequest {
-  title: string
-  url: string
-  description?: string
+export interface MomentSaveRequest {
+  content?: string
   location?: string
-  shotAt?: string | null
-  sort?: number
+  images?: string[]
 }
