@@ -10,13 +10,11 @@ interface NavItem {
   to: string
 }
 
+// 分类 / 标签已收纳到首页侧栏，归档入口移除（页面路由保留，可直接访问）
 const navItems: NavItem[] = [
   { label: '首页', icon: '🏡', to: '/' },
-  { label: '分类', icon: '📒', to: '/categories' },
-  { label: '标签', icon: '🔖', to: '/tags' },
-  { label: '归档', icon: '🗓️', to: '/archives' },
   { label: '朋友圈', icon: '💬', to: '/moments' },
-  { label: '关于', icon: '👤', to: '/about' },
+  { label: '关于', icon: '🌿', to: '/about' },
 ]
 
 const route = useRoute()
@@ -150,7 +148,7 @@ watchEffect(() => {
     <div v-if="drawerOpen" class="fixed inset-0 z-[90]">
       <div class="absolute inset-0 bg-black/40" @click="drawerOpen = false" />
       <aside class="drawer-panel">
-        <p class="px-5 pb-4 pt-5 font-display text-lg font-bold text-white">
+        <p class="px-5 pb-4 pt-5 font-display text-lg font-bold text-[color:var(--lightGreen)]">
           {{ settingsStore.siteName }}
         </p>
         <RouterLink
@@ -197,7 +195,7 @@ watchEffect(() => {
 
     <!-- 回到顶部 -->
     <button v-show="backTopVisible" type="button" class="back-top" aria-label="回到顶部" @click="toTop">
-      ⬆
+      ⬆️
     </button>
   </div>
 

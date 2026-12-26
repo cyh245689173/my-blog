@@ -1,17 +1,7 @@
 <script setup lang="ts">
-import { useRouter } from 'vue-router'
-import PixelButton from '@/components/pixel/PixelButton.vue'
-
-const router = useRouter()
+import NotFoundBlock from '@/components/NotFoundBlock.vue'
 </script>
 
 <template>
-  <div class="page-status">
-    <p class="font-display text-7xl font-bold tracking-widest text-[color:var(--themeBackground)]">
-      404
-    </p>
-    <h1 class="mt-4 text-xl font-bold text-[color:var(--fontColor)]">页面走丢了</h1>
-    <p class="mt-2 text-sm">页面不存在，或尚未开放。</p>
-    <PixelButton class="mt-6" @click="router.push('/')">返回首页</PixelButton>
-  </div>
+  <NotFoundBlock />
 </template>

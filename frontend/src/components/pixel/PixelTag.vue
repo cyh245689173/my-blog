@@ -25,7 +25,7 @@ const emit = defineEmits<{
 
 <template>
   <span
-    class="inline-flex items-center gap-1 rounded-md px-2.5 py-0.5 text-xs leading-5 transition-colors duration-200"
+    class="inline-flex items-center gap-1 rounded-lg px-2.5 py-0.5 text-xs leading-5 transition-colors duration-200"
     :class="[
       active
         ? 'bg-pixel-primary text-white'

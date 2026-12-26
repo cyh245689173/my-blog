@@ -18,6 +18,7 @@ const form = reactive<SettingsMap>({
   siteSubtitle: '',
   siteUrl: '',
   backgroundImage: '',
+  loginBackground: '',
   avatar: '',
   siteDescription: '',
   siteKeywords: '',
@@ -57,6 +58,7 @@ async function handleSave(): Promise<void> {
       siteSubtitle: form.siteSubtitle.trim(),
       siteUrl: form.siteUrl.trim(),
       backgroundImage: form.backgroundImage.trim(),
+      loginBackground: form.loginBackground.trim(),
       avatar: form.avatar.trim(),
       siteDescription: form.siteDescription.trim(),
       siteKeywords: form.siteKeywords.trim(),
@@ -108,6 +110,7 @@ onMounted(() => void load())
       <PixelCard title="外观">
         <div class="grid gap-6 md:grid-cols-2">
           <CoverUploader v-model="form.backgroundImage" label="首页横幅背景图（留空使用默认渐变）" />
+          <CoverUploader v-model="form.loginBackground" label="登录页背景图（留空使用默认渐变）" />
           <CoverUploader v-model="form.avatar" label="博主头像（留空使用站点名首字）" />
         </div>
       </PixelCard>

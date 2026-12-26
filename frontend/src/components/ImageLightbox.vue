@@ -85,10 +85,10 @@ onBeforeUnmount(() => {
 
       <template v-if="images.length > 1">
         <button type="button" class="lightbox-btn lightbox-prev" aria-label="上一张" @click.stop="prev">
-          ‹
+          ◀
         </button>
         <button type="button" class="lightbox-btn lightbox-next" aria-label="下一张" @click.stop="next">
-          ›
+          ▶
         </button>
       </template>
 

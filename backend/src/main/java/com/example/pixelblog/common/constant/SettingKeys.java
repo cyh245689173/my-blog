@@ -12,6 +12,7 @@ public final class SettingKeys {
     public static final String SITE_SUBTITLE = "siteSubtitle";
     public static final String SITE_URL = "siteUrl";
     public static final String BACKGROUND_IMAGE = "backgroundImage";
+    public static final String LOGIN_BACKGROUND = "loginBackground";
     public static final String AVATAR = "avatar";
     public static final String SITE_DESCRIPTION = "siteDescription";
     public static final String SITE_KEYWORDS = "siteKeywords";
@@ -21,7 +22,7 @@ public final class SettingKeys {
 
     /** 全部白名单键（固定顺序，便于前端展示与返回） */
     public static final List<String> ALL_KEYS = List.of(
-            SITE_NAME, SITE_SUBTITLE, SITE_URL, BACKGROUND_IMAGE, AVATAR,
+            SITE_NAME, SITE_SUBTITLE, SITE_URL, BACKGROUND_IMAGE, LOGIN_BACKGROUND, AVATAR,
             SITE_DESCRIPTION, SITE_KEYWORDS, ICP, FOOTER_TEXT, ABOUT_MD);
 
     private static final Set<String> ALLOWED = Set.copyOf(ALL_KEYS);

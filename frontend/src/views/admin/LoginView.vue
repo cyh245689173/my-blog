@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { ApiError } from '@/api/http'
 import PixelButton from '@/components/pixel/PixelButton.vue'
@@ -58,10 +58,16 @@ onMounted(() => {
     router.replace(resolveRedirect())
   }
 })
+
+// 站点设置里配置了登录页背景图则铺图（否则用默认渐变）
+const pageStyle = computed(() => {
+  const bg = settingsStore.loginBackground
+  return bg ? { backgroundImage: `url(${JSON.stringify(bg)})` } : undefined
+})
 </script>
 
 <template>
-  <div class="login-page">
+  <div class="login-page" :class="{ 'has-bg': !!settingsStore.loginBackground }" :style="pageStyle">
     <div class="login-card shadow-box">
       <p class="text-center text-xs tracking-[4px] text-[color:var(--lightGreen)]">
         {{ settingsStore.siteName }}

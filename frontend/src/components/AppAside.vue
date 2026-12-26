@@ -4,7 +4,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { fetchArticles } from '@/api/article'
 import { fetchCategories } from '@/api/category'
 import { fetchTags } from '@/api/tag'
-import type { CategoryVO } from '@/api/types'
+import type { CategoryVO, TagVO } from '@/api/types'
 import { useSettingsStore } from '@/stores/settings'
 import { sortColor } from '@/utils/theme'
 
@@ -21,7 +21,7 @@ watch(keyword, (value) => {
 
 const articleTotal = ref(0)
 const categories = ref<CategoryVO[]>([])
-const tagCount = ref(0)
+const tags = ref<TagVO[]>([])
 
 onMounted(async () => {
   try {
@@ -32,7 +32,7 @@ onMounted(async () => {
     ])
     articleTotal.value = articlePage.total
     categories.value = categoryList
-    tagCount.value = tagList.length
+    tags.value = tagList
   } catch {
     // 侧栏统计为非关键路径，失败时保持默认值
   }
@@ -69,7 +69,7 @@ function handleSearch(): void {
           <div class="text-xs text-[color:var(--greyFont)]">分类</div>
         </div>
         <div>
-          <div class="text-base font-bold text-[color:var(--fontColor)]">{{ tagCount }}</div>
+          <div class="text-base font-bold text-[color:var(--fontColor)]">{{ tags.length }}</div>
           <div class="text-xs text-[color:var(--greyFont)]">标签</div>
         </div>
       </div>
@@ -106,5 +106,20 @@ function handleSearch(): void {
         <span class="shrink-0 text-xs opacity-85">{{ category.articleCount }} 篇</span>
       </div>
     </RouterLink>
+
+    <!-- 标签云 -->
+    <section v-if="tags.length > 0" class="shadow-box rounded-xl bg-white p-4">
+      <h3 class="mb-3 text-base font-bold text-[color:var(--lightGreen)]">标签</h3>
+      <div class="flex flex-wrap gap-2">
+        <RouterLink
+          v-for="tag in tags.slice(0, 15)"
+          :key="tag.id"
+          :to="`/tag/${tag.slug}`"
+          class="rounded-full border border-[#eee] bg-[#fafafa] px-3 py-1 text-xs text-[color:var(--greyFont)] transition-colors hover:border-[color:var(--lightGreen)] hover:bg-[color:var(--lightGreen)] hover:text-white"
+        >
+          {{ tag.name }}
+        </RouterLink>
+      </div>
+    </section>
   </aside>
 </template>

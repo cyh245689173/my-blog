@@ -23,17 +23,18 @@ import java.util.stream.Collectors;
 public class SettingServiceImpl extends ServiceImpl<SettingMapper, Setting> implements SettingService {
 
     /** 各设置项最大长度 */
-    private static final Map<String, Integer> MAX_LENGTHS = Map.of(
-            SettingKeys.SITE_NAME, 100,
-            SettingKeys.SITE_SUBTITLE, 200,
-            SettingKeys.SITE_URL, 300,
-            SettingKeys.BACKGROUND_IMAGE, 500,
-            SettingKeys.AVATAR, 500,
-            SettingKeys.SITE_DESCRIPTION, 300,
-            SettingKeys.SITE_KEYWORDS, 300,
-            SettingKeys.ICP, 100,
-            SettingKeys.FOOTER_TEXT, 300,
-            SettingKeys.ABOUT_MD, 50000);
+    private static final Map<String, Integer> MAX_LENGTHS = Map.ofEntries(
+            Map.entry(SettingKeys.SITE_NAME, 100),
+            Map.entry(SettingKeys.SITE_SUBTITLE, 200),
+            Map.entry(SettingKeys.SITE_URL, 300),
+            Map.entry(SettingKeys.BACKGROUND_IMAGE, 500),
+            Map.entry(SettingKeys.LOGIN_BACKGROUND, 500),
+            Map.entry(SettingKeys.AVATAR, 500),
+            Map.entry(SettingKeys.SITE_DESCRIPTION, 300),
+            Map.entry(SettingKeys.SITE_KEYWORDS, 300),
+            Map.entry(SettingKeys.ICP, 100),
+            Map.entry(SettingKeys.FOOTER_TEXT, 300),
+            Map.entry(SettingKeys.ABOUT_MD, 50000));
 
     @Override
     public Map<String, String> getSettings() {

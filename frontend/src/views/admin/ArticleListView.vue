@@ -142,7 +142,7 @@ onMounted(() => {
       </PixelButton>
       <select
         v-model="status"
-        class="rounded-lg border border-[#e3e3e3] bg-white px-3 py-2 text-sm text-[color:var(--fontColor)] outline-none focus:border-[color:var(--lightGreen)]"
+        class="pixel-select rounded-lg border border-[#e3e3e3] bg-white px-3 py-2 text-sm text-[color:var(--fontColor)] outline-none"
         aria-label="按状态筛选"
         @change="handleStatusChange"
       >
@@ -152,7 +152,7 @@ onMounted(() => {
       </select>
       <select
         v-model="categoryId"
-        class="rounded-lg border border-[#e3e3e3] bg-white px-3 py-2 text-sm text-[color:var(--fontColor)] outline-none focus:border-[color:var(--lightGreen)]"
+        class="pixel-select rounded-lg border border-[#e3e3e3] bg-white px-3 py-2 text-sm text-[color:var(--fontColor)] outline-none"
         aria-label="按分类筛选"
         @change="handleStatusChange"
       >

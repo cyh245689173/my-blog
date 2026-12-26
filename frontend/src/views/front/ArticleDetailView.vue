@@ -6,6 +6,7 @@ import { ApiError } from '@/api/http'
 import type { ArticleDetailVO } from '@/api/types'
 import ImageLightbox from '@/components/ImageLightbox.vue'
 import MarkdownView from '@/components/MarkdownView.vue'
+import NotFoundBlock from '@/components/NotFoundBlock.vue'
 import PixelButton from '@/components/pixel/PixelButton.vue'
 import { useSettingsStore } from '@/stores/settings'
 import { formatDate } from '@/utils/format'
@@ -118,11 +119,10 @@ watch(slug, () => void load(), { immediate: true })
       <span class="pixel-blink" aria-hidden="true">●</span>&nbsp; 加载中…
     </div>
 
-    <div v-else-if="notFound" class="page-status">
-      <p class="font-display text-6xl font-bold text-[color:var(--themeBackground)]">404</p>
-      <p class="mt-4">文章不存在，或已被删除 / 尚未发布。</p>
-      <PixelButton class="mt-6" @click="router.push('/')">返回首页</PixelButton>
-    </div>
+    <NotFoundBlock
+      v-else-if="notFound"
+      message="文章不存在，或已被删除 / 尚未发布。"
+    />
 
     <div v-else-if="loadError" class="page-status">
       <p class="text-[color:var(--lightRed)]">{{ loadError }}</p>

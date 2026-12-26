@@ -35,7 +35,7 @@ onMounted(async () => {
           <section
             v-for="group in years"
             :key="group.year"
-            class="pixel-panel p-5 md:p-6"
+            class="shadow-box p-5 md:p-6"
           >
             <h2
               class="flex items-baseline gap-3 border-b border-dashed border-[#e0e0e0] pb-3 text-2xl font-bold text-[color:var(--lightGreen)]"

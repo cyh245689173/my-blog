@@ -119,8 +119,8 @@ async function submitPassword(): Promise<void> {
           :to="item.to"
           class="rounded-lg px-3 py-2 text-sm font-medium transition-colors"
           :class="isActive(item)
-            ? 'bg-pixel-primary text-white shadow-[0_3px_10px_rgba(255,165,0,0.35)]'
-            : 'text-[color:var(--maxGreyFont)] hover:bg-[#fff7e8] hover:text-pixel-primary'"
+            ? 'bg-pixel-primary text-white shadow-[0_3px_10px_rgba(57,197,187,0.35)]'
+            : 'text-[color:var(--maxGreyFont)] hover:bg-[#e8faf7] hover:text-pixel-primary'"
         >
           {{ item.label }}
         </RouterLink>

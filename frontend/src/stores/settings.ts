@@ -8,6 +8,7 @@ const DEFAULT_SETTINGS: SettingsMap = {
   siteSubtitle: '',
   siteUrl: '',
   backgroundImage: '',
+  loginBackground: '',
   avatar: '',
   siteDescription: '',
   siteKeywords: '',
@@ -27,6 +28,7 @@ export const useSettingsStore = defineStore('settings', () => {
   const siteName = computed(() => settings.value.siteName || DEFAULT_SETTINGS.siteName)
   const siteSubtitle = computed(() => settings.value.siteSubtitle)
   const backgroundImage = computed(() => settings.value.backgroundImage)
+  const loginBackground = computed(() => settings.value.loginBackground)
   const avatar = computed(() => settings.value.avatar)
   const siteDescription = computed(() => settings.value.siteDescription)
   const siteKeywords = computed(() => settings.value.siteKeywords)
@@ -53,6 +55,7 @@ export const useSettingsStore = defineStore('settings', () => {
     siteName,
     siteSubtitle,
     backgroundImage,
+    loginBackground,
     avatar,
     siteDescription,
     siteKeywords,

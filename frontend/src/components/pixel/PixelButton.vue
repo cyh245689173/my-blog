@@ -38,7 +38,7 @@ const variantClass = computed(() => {
     case 'danger':
       return 'bg-pixel-accent text-white shadow-[0_4px_12px_-2px_rgba(230,116,116,0.45)] hover:opacity-90'
     default:
-      return 'bg-pixel-primary text-white shadow-[0_4px_12px_-2px_rgba(255,165,0,0.5)] hover:opacity-90'
+      return 'bg-pixel-primary text-white shadow-[0_4px_12px_-2px_rgba(57,197,187,0.45)] hover:opacity-90'
   }
 })
 

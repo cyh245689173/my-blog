@@ -17,7 +17,7 @@ const quickLinks = [
 
 <template>
   <div class="space-y-8">
-    <PixelCard bold title="控制台">
+    <PixelCard title="控制台">
       <div class="space-y-5">
         <p class="text-[color:var(--maxGreyFont)]">
           欢迎回来，{{ authStore.user?.nickname || authStore.user?.username }}。

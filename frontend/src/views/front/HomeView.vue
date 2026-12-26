@@ -29,11 +29,11 @@ function scrollToContent(): void {
         <h1 class="hero-title">{{ settingsStore.siteName }}</h1>
         <p class="hero-sub">{{ settingsStore.siteSubtitle || '记录生活，分享热爱' }}</p>
       </div>
-      <button type="button" class="hero-down" aria-label="向下滚动" @click="scrollToContent">︾</button>
+      <button type="button" class="hero-down" aria-label="向下滚动" @click="scrollToContent">⬇️</button>
       <svg class="hero-wave" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
         <path
           d="M0,48 C180,88 360,8 540,28 C720,48 900,88 1080,68 C1260,48 1380,28 1440,38 L1440,90 L0,90 Z"
-          fill="#ffffff"
+          fill="var(--background)"
         />
       </svg>
     </section>

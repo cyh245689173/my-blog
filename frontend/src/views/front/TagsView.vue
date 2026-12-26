@@ -29,7 +29,7 @@ onMounted(async () => {
       <div class="page-container">
         <p v-if="loading" class="empty-card">加载中…</p>
         <p v-else-if="tags.length === 0" class="empty-card">暂无标签。</p>
-        <div v-else class="pixel-panel flex flex-wrap gap-3 p-6">
+        <div v-else class="shadow-box flex flex-wrap gap-3 p-6">
           <RouterLink
             v-for="(tag, index) in tags"
             :key="tag.id"

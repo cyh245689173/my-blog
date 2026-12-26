@@ -20,7 +20,7 @@ onMounted(() => {
 
     <div class="page-body">
       <div class="page-container">
-        <div class="pixel-panel p-5 md:p-9">
+        <div class="shadow-box p-5 md:p-9">
           <MarkdownView v-if="html" :html="html" />
           <p v-else class="py-6 text-center text-[color:var(--greyFont)]">
             站长还没有填写关于页内容，可以在后台「站点设置」中编辑。
