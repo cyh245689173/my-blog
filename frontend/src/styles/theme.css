@@ -1123,9 +1123,22 @@
     align-items: center;
     justify-content: center;
     border-radius: 50%;
-    font-size: 22px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #5b6d8f;
     background: linear-gradient(135deg, #fff3e0, #ffe0cc);
     border: 1px solid #ffe6d5;
+    user-select: none;
+  }
+
+  .moment-avatar-img {
+    flex: none;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
   }
 
   .moment-author {

@@ -119,7 +119,16 @@ onBeforeUnmount(() => {
 
             <article class="moment-card shadow-box">
               <header class="moment-head">
-                <span class="moment-avatar" aria-hidden="true">🧸</span>
+                <!-- 博主头像：站点设置配置了头像则显示图片，否则回退为站点名首字（与首页侧栏一致） -->
+                <img
+                  v-if="settingsStore.avatar"
+                  :src="settingsStore.avatar"
+                  :alt="settingsStore.siteName"
+                  class="moment-avatar-img"
+                />
+                <span v-else class="moment-avatar" aria-hidden="true">
+                  {{ settingsStore.siteName.slice(0, 1) }}
+                </span>
                 <div class="min-w-0">
                   <p class="moment-author">{{ settingsStore.siteName }}</p>
                   <p class="moment-time">
