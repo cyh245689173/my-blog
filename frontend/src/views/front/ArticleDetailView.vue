@@ -30,6 +30,13 @@ const notFound = ref(false)
 const loadError = ref('')
 const coverFailed = ref(false)
 
+// 默认封面：站点设置里的文章默认封面图，留空用内置默认图；加载失败时回退为渐变底
+const fallbackCover = computed(() => settingsStore.defaultArticleCover || '/default-cover.svg')
+const fallbackFailed = ref(false)
+watch(fallbackCover, () => {
+  fallbackFailed.value = false
+})
+
 const contentRef = ref<HTMLElement | null>(null)
 const toc = ref<TocItem[]>([])
 
@@ -89,6 +96,7 @@ async function load(): Promise<void> {
   loadError.value = ''
   article.value = null
   coverFailed.value = false
+  fallbackFailed.value = false
   toc.value = []
   lightboxIndex.value = null
   try {
@@ -130,7 +138,7 @@ watch(slug, () => void load(), { immediate: true })
     </div>
 
     <template v-else-if="article">
-      <!-- 封面头（封面加载失败时回退为渐变背景） -->
+      <!-- 封面头：文章封面 → 默认封面图 → 渐变背景 -->
       <header class="article-head">
         <img
           v-if="article.cover && !coverFailed"
@@ -138,6 +146,13 @@ watch(slug, () => void load(), { immediate: true })
           :alt="article.title"
           class="article-head-img"
           @error="coverFailed = true"
+        />
+        <img
+          v-else-if="!fallbackFailed"
+          :src="fallbackCover"
+          :alt="article.title"
+          class="article-head-img"
+          @error="fallbackFailed = true"
         />
         <div class="article-head-mask" />
         <div class="article-head-info">

@@ -9,6 +9,9 @@ const DEFAULT_SETTINGS: SettingsMap = {
   siteUrl: '',
   backgroundImage: '',
   loginBackground: '',
+  adminBackground: '',
+  adminBackgroundOpacity: '30',
+  defaultArticleCover: '',
   avatar: '',
   siteDescription: '',
   siteKeywords: '',
@@ -29,6 +32,9 @@ export const useSettingsStore = defineStore('settings', () => {
   const siteSubtitle = computed(() => settings.value.siteSubtitle)
   const backgroundImage = computed(() => settings.value.backgroundImage)
   const loginBackground = computed(() => settings.value.loginBackground)
+  const adminBackground = computed(() => settings.value.adminBackground)
+  const adminBackgroundOpacity = computed(() => settings.value.adminBackgroundOpacity)
+  const defaultArticleCover = computed(() => settings.value.defaultArticleCover)
   const avatar = computed(() => settings.value.avatar)
   const siteDescription = computed(() => settings.value.siteDescription)
   const siteKeywords = computed(() => settings.value.siteKeywords)
@@ -56,6 +62,9 @@ export const useSettingsStore = defineStore('settings', () => {
     siteSubtitle,
     backgroundImage,
     loginBackground,
+    adminBackground,
+    adminBackgroundOpacity,
+    defaultArticleCover,
     avatar,
     siteDescription,
     siteKeywords,

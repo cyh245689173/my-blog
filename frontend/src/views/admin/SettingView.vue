@@ -19,6 +19,9 @@ const form = reactive<SettingsMap>({
   siteUrl: '',
   backgroundImage: '',
   loginBackground: '',
+  adminBackground: '',
+  adminBackgroundOpacity: '30',
+  defaultArticleCover: '',
   avatar: '',
   siteDescription: '',
   siteKeywords: '',
@@ -43,6 +46,15 @@ async function load(): Promise<void> {
   }
 }
 
+/** 后台背景不透明度：0-100，非法值回退默认 30 */
+function clampOpacity(value: string): string {
+  const parsed = Number(value)
+  if (!Number.isFinite(parsed)) {
+    return '30'
+  }
+  return String(Math.min(100, Math.max(0, Math.round(parsed))))
+}
+
 async function handleSave(): Promise<void> {
   if (saving.value) {
     return
@@ -59,6 +71,9 @@ async function handleSave(): Promise<void> {
       siteUrl: form.siteUrl.trim(),
       backgroundImage: form.backgroundImage.trim(),
       loginBackground: form.loginBackground.trim(),
+      adminBackground: form.adminBackground.trim(),
+      adminBackgroundOpacity: clampOpacity(form.adminBackgroundOpacity),
+      defaultArticleCover: form.defaultArticleCover.trim(),
       avatar: form.avatar.trim(),
       siteDescription: form.siteDescription.trim(),
       siteKeywords: form.siteKeywords.trim(),
@@ -112,6 +127,17 @@ onMounted(() => void load())
           <CoverUploader v-model="form.backgroundImage" label="首页横幅背景图（留空使用默认渐变）" />
           <CoverUploader v-model="form.loginBackground" label="登录页背景图（留空使用默认渐变）" />
           <CoverUploader v-model="form.avatar" label="博主头像（留空使用站点名首字）" />
+          <CoverUploader v-model="form.defaultArticleCover" label="文章默认封面图（文章无封面时使用；留空使用内置默认图）" />
+          <div>
+            <CoverUploader v-model="form.adminBackground" label="后台背景图（留空不显示）" />
+            <PixelInput
+              v-model="form.adminBackgroundOpacity"
+              label="后台背景不透明度（0-100，默认 30）"
+              type="number"
+              :maxlength="3"
+              class="mt-4"
+            />
+          </div>
         </div>
       </PixelCard>
 

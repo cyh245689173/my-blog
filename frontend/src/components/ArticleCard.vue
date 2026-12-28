@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import type { ArticleListVO } from '@/api/types'
+import { useSettingsStore } from '@/stores/settings'
 import { formatDate } from '@/utils/format'
 
 const props = withDefaults(
@@ -14,6 +15,7 @@ const props = withDefaults(
 )
 
 const router = useRouter()
+const settingsStore = useSettingsStore()
 
 const imageOnLeft = computed(() => props.index % 2 === 0)
 
@@ -26,6 +28,13 @@ watch(
   },
 )
 
+// 默认封面：站点设置里的文章默认封面图，留空用内置默认图
+const fallbackCover = computed(() => settingsStore.defaultArticleCover || '/default-cover.svg')
+const fallbackFailed = ref(false)
+watch(fallbackCover, () => {
+  fallbackFailed.value = false
+})
+
 function goArticle(): void {
   void router.push(`/article/${props.article.slug}`)
 }
@@ -37,7 +46,7 @@ function goArticle(): void {
     :class="imageOnLeft ? 'md:flex-row' : 'md:flex-row-reverse'"
     @click="goArticle"
   >
-    <!-- 封面 -->
+    <!-- 封面：文章封面 → 默认封面图 → 渐变占位 -->
     <div class="h-48 w-full shrink-0 overflow-hidden md:h-full md:w-1/2">
       <img
         v-if="article.cover && !coverFailed"
@@ -46,6 +55,14 @@ function goArticle(): void {
         loading="lazy"
         class="cover-img"
         @error="coverFailed = true"
+      />
+      <img
+        v-else-if="!fallbackFailed"
+        :src="fallbackCover"
+        :alt="article.title"
+        loading="lazy"
+        class="cover-img"
+        @error="fallbackFailed = true"
       />
       <div v-else class="cover-fallback">
         <span>{{ article.category?.name || '遇事不决，可问春风' }}</span>

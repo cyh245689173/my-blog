@@ -32,6 +32,12 @@ const settingsStore = useSettingsStore()
 
 const displayName = computed(() => authStore.user?.nickname || authStore.user?.username || '管理员')
 
+/** 后台背景不透明度（0-1，非法值回退 0.3） */
+const bgOpacity = computed(() => {
+  const parsed = Number(settingsStore.adminBackgroundOpacity)
+  return Number.isFinite(parsed) ? Math.min(100, Math.max(0, parsed)) / 100 : 0.3
+})
+
 function isActive(item: AdminNavItem): boolean {
   if (item.to === '/admin') {
     return route.path === '/admin' || route.path === '/admin/'
@@ -94,10 +100,21 @@ async function submitPassword(): Promise<void> {
 </script>
 
 <template>
-  <div class="flex min-h-screen flex-col bg-[#f5f7fa] md:flex-row">
+  <div class="admin-shell">
+    <!-- 后台背景图（站点设置可配置，固定层 + 不透明度） -->
+    <div
+      v-if="settingsStore.adminBackground"
+      class="admin-bg-layer"
+      :style="{
+        backgroundImage: `url(${JSON.stringify(settingsStore.adminBackground)})`,
+        opacity: bgOpacity,
+      }"
+    />
+
+    <div class="relative z-10 flex min-h-screen flex-col md:flex-row">
     <!-- 侧边栏：≥md 固定左侧；窄屏折叠为顶部导航 -->
     <aside
-      class="border-b border-[#eef0f3] bg-white md:min-h-screen md:w-60 md:shrink-0 md:border-b-0 md:border-r"
+      class="border-b border-[#eef0f3] bg-white/85 backdrop-blur-sm md:min-h-screen md:w-60 md:shrink-0 md:border-b-0 md:border-r"
     >
       <div class="flex items-center justify-between gap-3 px-4 py-4">
         <RouterLink
@@ -129,7 +146,7 @@ async function submitPassword(): Promise<void> {
 
     <div class="flex min-w-0 flex-1 flex-col">
       <header
-        class="flex flex-wrap items-center justify-between gap-3 border-b border-[#eef0f3] bg-white px-4 py-3"
+        class="flex flex-wrap items-center justify-between gap-3 border-b border-[#eef0f3] bg-white/85 px-4 py-3 backdrop-blur-sm"
       >
         <h1 class="text-base font-semibold text-[color:var(--fontColor)]">
           {{ route.meta.title ?? '后台管理' }}
@@ -185,5 +202,6 @@ async function submitPassword(): Promise<void> {
         <PixelButton size="sm" :loading="pwdSaving" @click="submitPassword">确认修改</PixelButton>
       </template>
     </PixelModal>
+    </div>
   </div>
 </template>
