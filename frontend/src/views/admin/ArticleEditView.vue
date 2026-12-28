@@ -304,7 +304,7 @@ onMounted(async () => {
             <span class="mb-1 block text-sm font-bold text-pixel-text">分类</span>
             <select
               v-model="form.categoryId"
-              class="pixel-select w-full rounded-lg border border-[#e3e3e3] bg-white px-3 py-2 text-sm text-[color:var(--fontColor)] outline-none"
+              class="pixel-select w-full rounded-lg border border-[#e3e3e3] bg-white pl-3 pr-9 py-2 text-sm text-[color:var(--fontColor)] outline-none"
             >
               <option value="">无分类</option>
               <option v-for="category in categories" :key="category.id" :value="category.id">
