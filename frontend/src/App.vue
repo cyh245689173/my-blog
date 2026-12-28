@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch, watchEffect } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 import PixelToast from '@/components/PixelToast.vue'
+import WaveDivider from '@/components/WaveDivider.vue'
 import { useSettingsStore } from '@/stores/settings'
 
 interface NavItem {
@@ -186,9 +187,10 @@ watchEffect(() => {
       <RouterView />
     </main>
 
-    <!-- 渐变页脚 -->
-    <footer class="footer-gradient">
-      <div class="mx-auto flex w-full max-w-[1200px] flex-col items-center gap-1 px-4 py-4 text-white">
+    <!-- 渐变页脚（顶部动态波浪与内容区衔接） -->
+    <footer class="footer-wrap">
+      <WaveDivider flip />
+      <div class="footer-gradient mx-auto flex w-full max-w-[1200px] flex-col items-center gap-1 px-4 py-4 text-white">
         <p class="text-sm">
           {{ settingsStore.footerText || `Powered by ${settingsStore.siteName}` }}
         </p>

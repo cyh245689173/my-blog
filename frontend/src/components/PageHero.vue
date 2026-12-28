@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import WaveDivider from '@/components/WaveDivider.vue'
 import { useSettingsStore } from '@/stores/settings'
 
 defineProps<{
@@ -21,11 +22,6 @@ const heroStyle = computed(() => {
       <h1 class="page-hero-title">{{ title }}</h1>
       <p v-if="subtitle" class="page-hero-sub">{{ subtitle }}</p>
     </div>
-    <svg class="hero-wave" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
-      <path
-        d="M0,48 C180,88 360,8 540,28 C720,48 900,88 1080,68 C1260,48 1380,28 1440,38 L1440,90 L0,90 Z"
-        fill="var(--background)"
-      />
-    </svg>
+    <WaveDivider />
   </section>
 </template>

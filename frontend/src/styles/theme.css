@@ -303,9 +303,14 @@
     color: var(--themeBackground);
   }
 
+  .footer-wrap {
+    position: relative;
+    /* 与内容区（main z-10）同级且 DOM 靠后，保证向上拱出的波浪盖在内容区底部之上 */
+    z-index: 10;
+  }
+
   .footer-gradient {
-    border-radius: 1.5rem 1.5rem 0 0;
-    /* 与顶部 Hero 共用同一渐变，首尾呼应 */
+    /* 与顶部 Hero 共用同一渐变，首尾呼应（顶部由动态波浪与内容区衔接） */
     background: var(--heroGradient);
     background-size: 200% 200%;
     animation: gradientBG 14s ease infinite;
@@ -397,7 +402,8 @@
     animation: my-shake 1.5s ease-out infinite;
   }
 
-  .hero-wave {
+  /* ---------- 动态波浪分隔线（WaveDivider） ---------- */
+  .wave-divider {
     position: absolute;
     left: 0;
     right: 0;
@@ -405,6 +411,42 @@
     z-index: 5;
     width: 100%;
     height: 64px;
+    overflow: hidden;
+    color: var(--background);
+    pointer-events: none;
+  }
+
+  .wave-divider.flip {
+    bottom: auto;
+    top: -1px;
+    transform: scaleY(-1);
+  }
+
+  .wave-svg {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 200%;
+    height: 100%;
+  }
+
+  .wave-front {
+    animation: wave-move 7s linear infinite;
+  }
+
+  .wave-back {
+    animation: wave-move 11s linear infinite reverse;
+    opacity: 0.55;
+  }
+
+  @keyframes wave-move {
+    from {
+      transform: translateX(0);
+    }
+
+    to {
+      transform: translateX(-50%);
+    }
   }
 
   .home-content {
