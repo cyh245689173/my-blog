@@ -100,7 +100,7 @@ async function submitPassword(): Promise<void> {
 </script>
 
 <template>
-  <div class="admin-shell">
+  <div class="admin-shell" :class="{ 'has-admin-bg': !!settingsStore.adminBackground }">
     <!-- 后台背景图（站点设置可配置，固定层 + 不透明度） -->
     <div
       v-if="settingsStore.adminBackground"

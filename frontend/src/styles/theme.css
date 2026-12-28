@@ -1423,14 +1423,15 @@
     box-shadow: 0 0 0 3px rgba(57, 197, 187, 0.15);
   }
 
-  /* ---------- 后台背景图（AdminLayout 可配置背景层） ---------- */
+  /* ---------- 可配置背景层（前台 site-bg-layer / 后台 admin-bg-layer） ---------- */
   .admin-shell {
     position: relative;
     min-height: 100vh;
     background-color: #f5f7fa;
   }
 
-  .admin-bg-layer {
+  .admin-bg-layer,
+  .site-bg-layer {
     position: fixed;
     inset: 0;
     z-index: 0;
@@ -1438,6 +1439,40 @@
     background-position: center;
     background-repeat: no-repeat;
     pointer-events: none;
+  }
+
+  /* ---------- 配置背景后的毛玻璃适配 ----------
+     内容区背景透明让背景图透出；白卡片改半透明白 + backdrop-filter，
+     背景与卡片之间柔和过渡，避免生硬拼接 */
+  .has-site-bg .page-body,
+  .has-site-bg .home-content,
+  .has-site-bg .article-body {
+    background-color: transparent;
+  }
+
+  .has-site-bg .shadow-box,
+  .has-site-bg .post-card,
+  .has-site-bg .moment-card,
+  .has-site-bg .toc-card,
+  .has-site-bg .empty-card,
+  .has-admin-bg .pixel-panel {
+    background-color: rgba(255, 255, 255, 0.85);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+
+  /* 吸顶导航（前台）：滚动后白底改半透明毛玻璃，与背景柔和衔接 */
+  .toolbar.solid {
+    background-color: rgba(255, 255, 255, 0.85);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+
+  /* 登录页卡片：配置背景图时同样毛玻璃化 */
+  .login-page.has-bg .login-card {
+    background-color: rgba(255, 255, 255, 0.9);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
   }
 
   /* ---------- 文章编辑：Markdown 左右分栏 ---------- */

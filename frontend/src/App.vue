@@ -23,6 +23,12 @@ const settingsStore = useSettingsStore()
 /** 后台 / 登录页使用空白布局（无公共导航页脚） */
 const isBlankLayout = computed(() => route.meta.layout === 'blank')
 
+/** 前台背景图（站点设置可配置，固定层 + 不透明度） */
+const siteBgOpacity = computed(() => {
+  const parsed = Number(settingsStore.siteBackgroundOpacity)
+  return Number.isFinite(parsed) ? Math.min(100, Math.max(0, parsed)) / 100 : 0.3
+})
+
 // ===== 吸顶导航：有 Hero 的页面初始透明（叠在 Hero 上），滚动后或页面无 Hero 时为白底 =====
 const scrollTop = ref(0)
 const backTopVisible = ref(false)
@@ -106,7 +112,17 @@ watchEffect(() => {
   </template>
 
   <!-- 默认布局：前台 -->
-  <div v-else class="flex min-h-screen flex-col">
+  <div v-else class="flex min-h-screen flex-col" :class="{ 'has-site-bg': !!settingsStore.siteBackground }">
+    <!-- 前台背景图（固定层，不透明度可调） -->
+    <div
+      v-if="settingsStore.siteBackground"
+      class="site-bg-layer"
+      :style="{
+        backgroundImage: `url(${JSON.stringify(settingsStore.siteBackground)})`,
+        opacity: siteBgOpacity,
+      }"
+    />
+
     <!-- 吸顶导航 -->
     <header class="toolbar" :class="{ solid: toolbarSolid }">
       <div
@@ -166,7 +182,7 @@ watchEffect(() => {
       </aside>
     </div>
 
-    <main class="flex-1">
+    <main class="relative z-10 flex-1">
       <RouterView />
     </main>
 

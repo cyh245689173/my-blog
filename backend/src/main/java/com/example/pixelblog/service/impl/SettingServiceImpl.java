@@ -31,6 +31,8 @@ public class SettingServiceImpl extends ServiceImpl<SettingMapper, Setting> impl
             Map.entry(SettingKeys.LOGIN_BACKGROUND, 500),
             Map.entry(SettingKeys.ADMIN_BACKGROUND, 500),
             Map.entry(SettingKeys.ADMIN_BACKGROUND_OPACITY, 10),
+            Map.entry(SettingKeys.SITE_BACKGROUND, 500),
+            Map.entry(SettingKeys.SITE_BACKGROUND_OPACITY, 10),
             Map.entry(SettingKeys.DEFAULT_ARTICLE_COVER, 500),
             Map.entry(SettingKeys.AVATAR, 500),
             Map.entry(SettingKeys.SITE_DESCRIPTION, 300),

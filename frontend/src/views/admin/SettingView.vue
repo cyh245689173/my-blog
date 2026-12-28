@@ -21,6 +21,8 @@ const form = reactive<SettingsMap>({
   loginBackground: '',
   adminBackground: '',
   adminBackgroundOpacity: '30',
+  siteBackground: '',
+  siteBackgroundOpacity: '30',
   defaultArticleCover: '',
   avatar: '',
   siteDescription: '',
@@ -73,6 +75,8 @@ async function handleSave(): Promise<void> {
       loginBackground: form.loginBackground.trim(),
       adminBackground: form.adminBackground.trim(),
       adminBackgroundOpacity: clampOpacity(form.adminBackgroundOpacity),
+      siteBackground: form.siteBackground.trim(),
+      siteBackgroundOpacity: clampOpacity(form.siteBackgroundOpacity),
       defaultArticleCover: form.defaultArticleCover.trim(),
       avatar: form.avatar.trim(),
       siteDescription: form.siteDescription.trim(),
@@ -133,6 +137,16 @@ onMounted(() => void load())
             <PixelInput
               v-model="form.adminBackgroundOpacity"
               label="后台背景不透明度（0-100，默认 30）"
+              type="number"
+              :maxlength="3"
+              class="mt-4"
+            />
+          </div>
+          <div>
+            <CoverUploader v-model="form.siteBackground" label="前台背景图（留空不显示）" />
+            <PixelInput
+              v-model="form.siteBackgroundOpacity"
+              label="前台背景不透明度（0-100，默认 30）"
               type="number"
               :maxlength="3"
               class="mt-4"
