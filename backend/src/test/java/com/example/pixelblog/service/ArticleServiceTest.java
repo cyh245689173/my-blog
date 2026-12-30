@@ -1,5 +1,7 @@
 package com.example.pixelblog.service;
 
+import com.baomidou.mybatisplus.core.MybatisConfiguration;
+import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.example.pixelblog.common.constant.ArticleStatusConstants;
 import com.example.pixelblog.common.exception.BusinessException;
@@ -24,6 +26,7 @@ import com.example.pixelblog.mapper.ArticleTagMapper;
 import com.example.pixelblog.mapper.CategoryMapper;
 import com.example.pixelblog.mapper.TagMapper;
 import com.example.pixelblog.service.impl.ArticleServiceImpl;
+import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -67,6 +70,8 @@ class ArticleServiceTest {
     void setUp() {
         articleService = new ArticleServiceImpl(articleTagMapper, tagMapper, categoryMapper, new MarkdownRenderer());
         ReflectionTestUtils.setField(articleService, "baseMapper", articleMapper);
+        // 初始化 MyBatis-Plus Lambda 元数据缓存（LambdaUpdateWrapper 依赖）
+        TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), ""), Article.class);
     }
 
     // ==================== 创建 ====================
@@ -435,14 +440,13 @@ class ArticleServiceTest {
     @Test
     void pinArticle_whenNotPinned_shouldSetPinnedAt() {
         when(articleMapper.selectById(1001L)).thenReturn(publishedArticle());
-        when(articleMapper.updateById(any(Article.class))).thenReturn(1);
+        when(articleMapper.update(isNull(), any())).thenReturn(1);
 
         articleService.pinArticle(1001L);
 
-        final ArgumentCaptor<Article> captor = ArgumentCaptor.forClass(Article.class);
-        verify(articleMapper).updateById(captor.capture());
-        assertThat(captor.getValue().getId()).isEqualTo(1001L);
-        assertThat(captor.getValue().getPinnedAt()).isNotNull();
+        // 只允许精确更新（update wrapper），不能走部分实体的 updateById
+        verify(articleMapper).update(isNull(), any());
+        verify(articleMapper, never()).updateById(any(Article.class));
     }
 
     @Test
@@ -453,6 +457,7 @@ class ArticleServiceTest {
 
         articleService.pinArticle(1001L);
 
+        verify(articleMapper, never()).update(any(), any());
         verify(articleMapper, never()).updateById(any(Article.class));
     }
 
@@ -461,14 +466,12 @@ class ArticleServiceTest {
         final Article pinned = publishedArticle();
         pinned.setPinnedAt(LocalDateTime.of(2026, 12, 1, 10, 0));
         when(articleMapper.selectById(1001L)).thenReturn(pinned);
-        when(articleMapper.updateById(any(Article.class))).thenReturn(1);
+        when(articleMapper.update(isNull(), any())).thenReturn(1);
 
         articleService.unpinArticle(1001L);
 
-        final ArgumentCaptor<Article> captor = ArgumentCaptor.forClass(Article.class);
-        verify(articleMapper).updateById(captor.capture());
-        assertThat(captor.getValue().getId()).isEqualTo(1001L);
-        assertThat(captor.getValue().getPinnedAt()).isNull();
+        verify(articleMapper).update(isNull(), any());
+        verify(articleMapper, never()).updateById(any(Article.class));
     }
 
     @Test
@@ -477,6 +480,7 @@ class ArticleServiceTest {
 
         articleService.unpinArticle(1001L);
 
+        verify(articleMapper, never()).update(any(), any());
         verify(articleMapper, never()).updateById(any(Article.class));
     }
 
@@ -487,6 +491,7 @@ class ArticleServiceTest {
         assertThatThrownBy(() -> articleService.pinArticle(404L))
                 .isInstanceOfSatisfying(BusinessException.class,
                         e -> assertThat(e.getCode()).isEqualTo(ResultCode.NOT_FOUND.getCode()));
+        verify(articleMapper, never()).update(any(), any());
         verify(articleMapper, never()).updateById(any(Article.class));
     }
 

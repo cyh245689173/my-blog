@@ -71,11 +71,10 @@ public class AuthServiceImpl implements AuthService {
         if (passwordEncoder.matches(request.getNewPassword(), user.getPassword())) {
             throw new BusinessException(ResultCode.BAD_REQUEST, "新密码不能与原密码相同");
         }
-        // 只更新 password 字段（非 null 字段才参与 UPDATE），updatedAt 由自动填充维护
-        final User update = new User();
-        update.setId(user.getId());
-        update.setPassword(passwordEncoder.encode(request.getNewPassword()));
-        userMapper.updateById(update);
+        // 注意：nickname 是 ALWAYS 策略字段，必须传全量实体（部分实体
+        // updateById 会把 nickname 写成 NULL），其余非 null 字段保持原值
+        user.setPassword(passwordEncoder.encode(request.getNewPassword()));
+        userMapper.updateById(user);
     }
 
     @Override

@@ -2,6 +2,7 @@ package com.example.pixelblog.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.example.pixelblog.common.constant.ArticleStatusConstants;
@@ -300,11 +301,13 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
             throw new BusinessException(ResultCode.NOT_FOUND, ARTICLE_NOT_FOUND);
         }
         if (article.getPinnedAt() == null) {
-            // 记录置顶时间；已置顶则忽略（不刷新置顶时间）
-            final Article update = new Article();
-            update.setId(id);
-            update.setPinnedAt(LocalDateTime.now());
-            updateById(update);
+            // 记录置顶时间；已置顶则忽略（不刷新置顶时间）。
+            // 必须用 UpdateWrapper 精确更新：实体含多个 ALWAYS 策略字段
+            // （summary/cover/categoryId/publishedAt），部分实体 updateById
+            // 会把这些字段写成 NULL
+            update(new LambdaUpdateWrapper<Article>()
+                    .eq(Article::getId, id)
+                    .set(Article::getPinnedAt, LocalDateTime.now()));
         }
     }
 
@@ -316,10 +319,9 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
             throw new BusinessException(ResultCode.NOT_FOUND, ARTICLE_NOT_FOUND);
         }
         if (article.getPinnedAt() != null) {
-            final Article update = new Article();
-            update.setId(id);
-            update.setPinnedAt(null);
-            updateById(update);
+            update(new LambdaUpdateWrapper<Article>()
+                    .eq(Article::getId, id)
+                    .set(Article::getPinnedAt, null));
         }
     }
 
