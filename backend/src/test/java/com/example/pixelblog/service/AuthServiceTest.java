@@ -6,6 +6,7 @@ import com.example.pixelblog.common.result.ResultCode;
 import com.example.pixelblog.config.AppProperties;
 import com.example.pixelblog.dto.request.ChangePasswordRequest;
 import com.example.pixelblog.dto.request.LoginRequest;
+import com.example.pixelblog.dto.request.UpdateProfileRequest;
 import com.example.pixelblog.dto.response.LoginResponse;
 import com.example.pixelblog.dto.response.UserVO;
 import com.example.pixelblog.entity.User;
@@ -164,6 +165,48 @@ class AuthServiceTest {
                 changePwdRequest("whatever123", "newPass123456")))
                 .isInstanceOfSatisfying(BusinessException.class,
                         e -> assertThat(e.getCode()).isEqualTo(ResultCode.UNAUTHORIZED.getCode()));
+    }
+
+    @Test
+    void updateProfile_whenValid_shouldTrimAndUpdateNickname() {
+        when(userMapper.selectById(1L)).thenReturn(buildAdmin());
+        when(userMapper.updateById(any(User.class))).thenReturn(1);
+
+        final UserVO userVO = authService.updateProfile(
+                new AuthUser(1L, "admin", RoleConstants.ADMIN), profileRequest("  新昵称  "));
+
+        assertThat(userVO.getNickname()).isEqualTo("新昵称");
+        assertThat(userVO.getUsername()).isEqualTo("admin");
+        verify(userMapper).updateById(any(User.class));
+    }
+
+    @Test
+    void updateProfile_whenBlank_shouldClearNickname() {
+        when(userMapper.selectById(1L)).thenReturn(buildAdmin());
+        when(userMapper.updateById(any(User.class))).thenReturn(1);
+
+        final UserVO userVO = authService.updateProfile(
+                new AuthUser(1L, "admin", RoleConstants.ADMIN), profileRequest("   "));
+
+        assertThat(userVO.getNickname()).isNull();
+        verify(userMapper).updateById(any(User.class));
+    }
+
+    @Test
+    void updateProfile_whenUserMissing_shouldThrowUnauthorized() {
+        when(userMapper.selectById(99L)).thenReturn(null);
+
+        assertThatThrownBy(() -> authService.updateProfile(
+                new AuthUser(99L, "ghost", RoleConstants.VISITOR), profileRequest("x")))
+                .isInstanceOfSatisfying(BusinessException.class,
+                        e -> assertThat(e.getCode()).isEqualTo(ResultCode.UNAUTHORIZED.getCode()));
+        verify(userMapper, never()).updateById(any(User.class));
+    }
+
+    private UpdateProfileRequest profileRequest(final String nickname) {
+        final UpdateProfileRequest request = new UpdateProfileRequest();
+        request.setNickname(nickname);
+        return request;
     }
 
     private ChangePasswordRequest changePwdRequest(final String oldPassword, final String newPassword) {

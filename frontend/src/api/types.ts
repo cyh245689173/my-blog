@@ -26,6 +26,11 @@ export interface ChangePasswordRequest {
   newPassword: string
 }
 
+export interface UpdateProfileRequest {
+  /** 昵称（允许为空，清空后展示登录名） */
+  nickname: string
+}
+
 // ==================== 分类 / 标签 ====================
 
 export interface CategoryVO {
@@ -205,6 +210,8 @@ export interface MediaVO {
 
 export interface MomentVO {
   id: string
+  /** 作者昵称（昵称未设置时为登录名） */
+  author: string | null
   /** 文字内容（纯图片动态为 null） */
   content: string | null
   location: string | null

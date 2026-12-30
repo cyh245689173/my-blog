@@ -22,6 +22,9 @@ public class MomentVO {
     @JsonSerialize(using = ToStringSerializer.class)
     private Long id;
 
+    /** 作者昵称（博主昵称，昵称未设置时为登录名） */
+    private String author;
+
     /** 文字内容（纯图片动态为空） */
     private String content;
 

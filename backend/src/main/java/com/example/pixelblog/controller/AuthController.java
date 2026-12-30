@@ -3,6 +3,7 @@ package com.example.pixelblog.controller;
 import com.example.pixelblog.common.result.RestResult;
 import com.example.pixelblog.dto.request.ChangePasswordRequest;
 import com.example.pixelblog.dto.request.LoginRequest;
+import com.example.pixelblog.dto.request.UpdateProfileRequest;
 import com.example.pixelblog.dto.response.LoginResponse;
 import com.example.pixelblog.dto.response.UserVO;
 import com.example.pixelblog.security.AuthUser;
@@ -48,5 +49,12 @@ public class AuthController {
                                            @Valid @RequestBody final ChangePasswordRequest request) {
         authService.changePassword(authUser, request);
         return RestResult.success();
+    }
+
+    @Operation(summary = "修改当前用户昵称（需登录；允许清空，清空后展示登录名）")
+    @PutMapping("/profile")
+    public RestResult<UserVO> updateProfile(@AuthenticationPrincipal final AuthUser authUser,
+                                            @Valid @RequestBody final UpdateProfileRequest request) {
+        return RestResult.success(authService.updateProfile(authUser, request));
     }
 }

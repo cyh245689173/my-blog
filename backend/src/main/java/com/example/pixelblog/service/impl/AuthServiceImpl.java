@@ -5,6 +5,7 @@ import com.example.pixelblog.common.exception.BusinessException;
 import com.example.pixelblog.common.result.ResultCode;
 import com.example.pixelblog.dto.request.ChangePasswordRequest;
 import com.example.pixelblog.dto.request.LoginRequest;
+import com.example.pixelblog.dto.request.UpdateProfileRequest;
 import com.example.pixelblog.dto.response.LoginResponse;
 import com.example.pixelblog.dto.response.UserVO;
 import com.example.pixelblog.entity.User;
@@ -75,6 +76,23 @@ public class AuthServiceImpl implements AuthService {
         update.setId(user.getId());
         update.setPassword(passwordEncoder.encode(request.getNewPassword()));
         userMapper.updateById(update);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public UserVO updateProfile(final AuthUser authUser, final UpdateProfileRequest request) {
+        final User user = userMapper.selectById(authUser.id());
+        if (user == null) {
+            throw new BusinessException(ResultCode.UNAUTHORIZED);
+        }
+        // 昵称允许清空（空串归一为 null，展示时回退登录名）
+        user.setNickname(normalizeBlank(request.getNickname()));
+        userMapper.updateById(user);
+        return toUserVO(user);
+    }
+
+    private String normalizeBlank(final String value) {
+        return org.springframework.util.StringUtils.hasText(value) ? value.trim() : null;
     }
 
     private UserVO toUserVO(final User user) {

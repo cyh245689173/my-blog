@@ -1,6 +1,7 @@
 package com.example.pixelblog.entity;
 
 import com.baomidou.mybatisplus.annotation.FieldFill;
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -25,6 +26,8 @@ public class User {
     /** BCrypt 密码哈希，禁止对外输出 */
     private String password;
 
+    /** 昵称（允许被清空 -> ALWAYS 策略） */
+    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private String nickname;
 
     private String email;

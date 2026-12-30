@@ -1,7 +1,8 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
+import { updateProfile } from '@/api/auth'
 import { clearToken, get, getToken, post, setToken } from '@/api/http'
-import type { LoginRequest, LoginResponse, UserVO } from '@/api/types'
+import type { LoginRequest, LoginResponse, UpdateProfileRequest, UserVO } from '@/api/types'
 
 const USER_STORAGE_KEY = 'pixel_blog_user'
 
@@ -46,6 +47,12 @@ export const useAuthStore = defineStore('auth', () => {
     localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(result))
   }
 
+  async function updateNickname(payload: UpdateProfileRequest): Promise<void> {
+    const result = await updateProfile(payload)
+    user.value = result
+    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(result))
+  }
+
   function logout(): void {
     token.value = null
     user.value = null
@@ -54,5 +61,15 @@ export const useAuthStore = defineStore('auth', () => {
     localStorage.removeItem(USER_STORAGE_KEY)
   }
 
-  return { token, user, validated, isLoggedIn, isAdmin, login, fetchCurrentUser, logout }
+  return {
+    token,
+    user,
+    validated,
+    isLoggedIn,
+    isAdmin,
+    login,
+    fetchCurrentUser,
+    updateNickname,
+    logout,
+  }
 })

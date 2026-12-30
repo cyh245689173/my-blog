@@ -3,6 +3,7 @@ package com.example.pixelblog.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.example.pixelblog.common.constant.RoleConstants;
 import com.example.pixelblog.common.exception.BusinessException;
 import com.example.pixelblog.common.result.PageResult;
 import com.example.pixelblog.common.result.ResultCode;
@@ -10,7 +11,9 @@ import com.example.pixelblog.dto.request.MomentSaveRequest;
 import com.example.pixelblog.dto.request.PageQueryDTO;
 import com.example.pixelblog.dto.response.MomentVO;
 import com.example.pixelblog.entity.Moment;
+import com.example.pixelblog.entity.User;
 import com.example.pixelblog.mapper.MomentMapper;
+import com.example.pixelblog.mapper.UserMapper;
 import com.example.pixelblog.service.MomentService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -28,13 +31,16 @@ public class MomentServiceImpl extends ServiceImpl<MomentMapper, Moment> impleme
 
     private static final String MOMENT_NOT_FOUND = "动态不存在";
 
+    private final UserMapper userMapper;
+
     @Override
     public PageResult<MomentVO> pageMoments(final PageQueryDTO query) {
         final Page<Moment> page = new Page<>(query.pageOrDefault(), query.sizeOrDefault());
         final Page<Moment> result = page(page, new LambdaQueryWrapper<Moment>()
                 .orderByDesc(Moment::getCreatedAt)
                 .orderByDesc(Moment::getId));
-        return PageResult.of(result, this::toVO);
+        final String author = fetchOwnerName();
+        return PageResult.of(result, moment -> toVO(moment, author));
     }
 
     @Override
@@ -43,7 +49,7 @@ public class MomentServiceImpl extends ServiceImpl<MomentMapper, Moment> impleme
         final Moment moment = new Moment();
         applyRequest(moment, request);
         save(moment);
-        return toVO(moment);
+        return toVO(moment, fetchOwnerName());
     }
 
     @Override
@@ -55,7 +61,7 @@ public class MomentServiceImpl extends ServiceImpl<MomentMapper, Moment> impleme
         }
         applyRequest(moment, request);
         updateById(moment);
-        return toVO(moment);
+        return toVO(moment, fetchOwnerName());
     }
 
     @Override
@@ -91,13 +97,26 @@ public class MomentServiceImpl extends ServiceImpl<MomentMapper, Moment> impleme
         return cleaned.isEmpty() ? null : cleaned;
     }
 
-    private MomentVO toVO(final Moment moment) {
+    private MomentVO toVO(final Moment moment, final String author) {
         return MomentVO.builder()
                 .id(moment.getId())
+                .author(author)
                 .content(moment.getContent())
                 .location(moment.getLocation())
                 .images(moment.getImages())
                 .createdAt(moment.getCreatedAt())
                 .build();
+    }
+
+    /** 博主昵称：取最早的管理员用户，昵称未设置时回退登录名；无用户返回 null */
+    private String fetchOwnerName() {
+        final User owner = userMapper.selectOne(new LambdaQueryWrapper<User>()
+                .eq(User::getRole, RoleConstants.ADMIN)
+                .orderByAsc(User::getId)
+                .last("LIMIT 1"));
+        if (owner == null) {
+            return null;
+        }
+        return StringUtils.hasText(owner.getNickname()) ? owner.getNickname() : owner.getUsername();
     }
 }

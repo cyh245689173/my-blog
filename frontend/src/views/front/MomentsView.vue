@@ -123,14 +123,15 @@ onBeforeUnmount(() => {
                 <img
                   v-if="settingsStore.avatar"
                   :src="settingsStore.avatar"
-                  :alt="settingsStore.siteName"
+                  :alt="moment.author || settingsStore.siteName"
                   class="moment-avatar-img"
                 />
                 <span v-else class="moment-avatar" aria-hidden="true">
-                  {{ settingsStore.siteName.slice(0, 1) }}
+                  {{ (moment.author || settingsStore.siteName).slice(0, 1) }}
                 </span>
                 <div class="min-w-0">
-                  <p class="moment-author">{{ settingsStore.siteName }}</p>
+                  <!-- 作者名：博主昵称（昵称未设置时回退站点名） -->
+                  <p class="moment-author">{{ moment.author || settingsStore.siteName }}</p>
                   <p class="moment-time">
                     <time :datetime="moment.createdAt">{{ formatRelativeTime(moment.createdAt) }}</time>
                     <span> · {{ formatDate(moment.createdAt, true) }}</span>

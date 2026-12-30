@@ -9,7 +9,9 @@ import com.example.pixelblog.dto.request.MomentQueryDTO;
 import com.example.pixelblog.dto.request.MomentSaveRequest;
 import com.example.pixelblog.dto.response.MomentVO;
 import com.example.pixelblog.entity.Moment;
+import com.example.pixelblog.entity.User;
 import com.example.pixelblog.mapper.MomentMapper;
+import com.example.pixelblog.mapper.UserMapper;
 import com.example.pixelblog.service.impl.MomentServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -25,6 +27,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -35,12 +38,17 @@ class MomentServiceTest {
     @Mock
     private MomentMapper momentMapper;
 
+    @Mock
+    private UserMapper userMapper;
+
     private MomentServiceImpl momentService;
 
     @BeforeEach
     void setUp() {
-        momentService = new MomentServiceImpl();
+        momentService = new MomentServiceImpl(userMapper);
         ReflectionTestUtils.setField(momentService, "baseMapper", momentMapper);
+        // 作者昵称查询的默认桩（部分用例不触发，用 lenient 避免 UnnecessaryStubbing）
+        lenient().when(userMapper.selectOne(any())).thenReturn(ownerUser());
     }
 
     @Test
@@ -148,6 +156,16 @@ class MomentServiceTest {
         assertThat(result.getList()).hasSize(1);
         assertThat(result.getList().get(0).getContent()).isEqualTo("今天天气不错");
         assertThat(result.getList().get(0).getImages()).containsExactly("/uploads/2026/12/sunset.png");
+        assertThat(result.getList().get(0).getAuthor()).isEqualTo("站长");
+    }
+
+    private User ownerUser() {
+        final User user = new User();
+        user.setId(1L);
+        user.setUsername("admin");
+        user.setNickname("站长");
+        user.setRole("ADMIN");
+        return user;
     }
 
     private MomentSaveRequest textOnlyRequest() {
