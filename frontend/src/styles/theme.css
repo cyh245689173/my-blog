@@ -682,9 +682,18 @@
   .post-meta {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 14px;
     font-size: 12.5px;
     color: var(--greyFont);
+  }
+
+  .post-pinned {
+    padding: 1px 8px;
+    border-radius: 9999px;
+    background-color: rgba(57, 197, 187, 0.14);
+    color: var(--lightGreen);
+    font-weight: 600;
   }
 
   .post-title {

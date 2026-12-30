@@ -1,7 +1,13 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { deleteAdminArticle, fetchAdminArticles, fetchAdminCategories } from '@/api/admin'
+import {
+  deleteAdminArticle,
+  fetchAdminArticles,
+  fetchAdminCategories,
+  pinAdminArticle,
+  unpinAdminArticle,
+} from '@/api/admin'
 import type { AdminArticleListVO, CategoryVO } from '@/api/types'
 import PixelIcon from '@/components/PixelIcon.vue'
 import PixelButton from '@/components/pixel/PixelButton.vue'
@@ -84,6 +90,29 @@ function tagNames(item: AdminArticleListVO): string {
 
 function openDelete(item: AdminArticleListVO): void {
   deleteTarget.value = item
+}
+
+const pinning = ref(false)
+
+async function togglePin(item: AdminArticleListVO): Promise<void> {
+  if (pinning.value) {
+    return
+  }
+  pinning.value = true
+  try {
+    if (item.pinned) {
+      await unpinAdminArticle(item.id)
+      toast('已取消置顶', 'success')
+    } else {
+      await pinAdminArticle(item.id)
+      toast('已置顶，置顶文章将排在最前', 'success')
+    }
+    await load()
+  } catch (error) {
+    toast(error instanceof Error ? error.message : '操作失败，请稍后重试', 'error')
+  } finally {
+    pinning.value = false
+  }
 }
 
 async function confirmDelete(): Promise<void> {
@@ -183,7 +212,9 @@ onMounted(() => {
         <tbody>
           <tr v-for="item in items" :key="item.id" class="border-b border-[#f0f0f0] last:border-b-0">
             <td class="max-w-[260px] px-4 py-3">
-              <p class="truncate font-bold text-pixel-text" :title="item.title">{{ item.title }}</p>
+              <p class="truncate font-bold text-pixel-text" :title="item.title">
+                <span v-if="item.pinned" class="mr-1" title="已置顶">📌</span>{{ item.title }}
+              </p>
               <p class="truncate text-xs text-pixel-muted">{{ item.slug }}</p>
             </td>
             <td class="px-4 py-3">
@@ -200,7 +231,15 @@ onMounted(() => {
             <td class="px-4 py-3 text-pixel-muted">{{ formatDate(item.publishedAt, true) }}</td>
             <td class="px-4 py-3 text-pixel-muted">{{ item.viewCount }}</td>
             <td class="px-4 py-3">
-              <div class="flex gap-2">
+              <div class="flex flex-wrap gap-2">
+                <PixelButton
+                  size="sm"
+                  variant="ghost"
+                  :loading="pinning"
+                  @click="togglePin(item)"
+                >
+                  {{ item.pinned ? '📌 取消置顶' : '📌 置顶' }}
+                </PixelButton>
                 <PixelButton
                   size="sm"
                   variant="ghost"

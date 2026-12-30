@@ -36,5 +36,8 @@ public class ArticleListVO {
 
     private LocalDateTime publishedAt;
 
+    /** 是否置顶 */
+    private Boolean pinned;
+
     private Integer viewCount;
 }

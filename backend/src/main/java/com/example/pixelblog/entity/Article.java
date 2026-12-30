@@ -51,6 +51,10 @@ public class Article {
     @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private LocalDateTime publishedAt;
 
+    /** 置顶时间（NULL=未置顶，多篇置顶按此时间倒序展示；可被清空 -> ALWAYS 策略） */
+    @TableField(updateStrategy = FieldStrategy.ALWAYS)
+    private LocalDateTime pinnedAt;
+
     /** 浏览次数 */
     private Integer viewCount;
 

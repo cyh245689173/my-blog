@@ -72,6 +72,8 @@ export interface ArticleListVO {
   category: CategoryBrief | null
   tags: TagBrief[]
   publishedAt: string | null
+  /** 是否置顶（多篇置顶按置顶时间倒序，置顶文章排最前） */
+  pinned: boolean
   viewCount: number
 }
 
@@ -137,6 +139,8 @@ export interface AdminArticleListVO {
   category: CategoryBrief | null
   tags: TagBrief[]
   publishedAt: string | null
+  /** 是否置顶 */
+  pinned: boolean
   viewCount: number
   createdAt: string
   updatedAt: string

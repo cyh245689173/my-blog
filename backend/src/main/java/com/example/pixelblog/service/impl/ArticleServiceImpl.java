@@ -111,7 +111,11 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
             wrapper.in(Article::getId, articleIds);
         }
 
-        wrapper.orderByDesc(Article::getPublishedAt).orderByDesc(Article::getId);
+        // 置顶文章优先：MySQL 中 ORDER BY pinned_at DESC 时 NULL（未置顶）自动排在最后，
+        // 置顶文章之间按置顶时间倒序，其余按发布时间倒序
+        wrapper.orderByDesc(Article::getPinnedAt)
+                .orderByDesc(Article::getPublishedAt)
+                .orderByDesc(Article::getId);
 
         final Page<Article> result = page(new Page<>(pageNo, pageSize), wrapper);
         final List<ArticleListVO> records = toListVOs(result.getRecords());
@@ -278,11 +282,45 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
         if (query.getCategoryId() != null) {
             wrapper.eq(Article::getCategoryId, query.getCategoryId());
         }
-        wrapper.orderByDesc(Article::getCreatedAt).orderByDesc(Article::getId);
+        // 置顶文章优先（NULL 置顶时间自动排在最后），其余按创建时间倒序
+        wrapper.orderByDesc(Article::getPinnedAt)
+                .orderByDesc(Article::getCreatedAt)
+                .orderByDesc(Article::getId);
 
         final Page<Article> result = page(new Page<>(pageNo, pageSize), wrapper);
         final List<AdminArticleListVO> records = toAdminListVOs(result.getRecords());
         return new PageResult<>(records, result.getTotal(), result.getCurrent(), result.getSize());
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void pinArticle(final Long id) {
+        final Article article = getById(id);
+        if (article == null) {
+            throw new BusinessException(ResultCode.NOT_FOUND, ARTICLE_NOT_FOUND);
+        }
+        if (article.getPinnedAt() == null) {
+            // 记录置顶时间；已置顶则忽略（不刷新置顶时间）
+            final Article update = new Article();
+            update.setId(id);
+            update.setPinnedAt(LocalDateTime.now());
+            updateById(update);
+        }
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void unpinArticle(final Long id) {
+        final Article article = getById(id);
+        if (article == null) {
+            throw new BusinessException(ResultCode.NOT_FOUND, ARTICLE_NOT_FOUND);
+        }
+        if (article.getPinnedAt() != null) {
+            final Article update = new Article();
+            update.setId(id);
+            update.setPinnedAt(null);
+            updateById(update);
+        }
     }
 
     @Override
@@ -542,6 +580,7 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
                         .category(article.getCategoryId() == null ? null : categoryMap.get(article.getCategoryId()))
                         .tags(tagsByArticle.getOrDefault(article.getId(), List.of()))
                         .publishedAt(article.getPublishedAt())
+                        .pinned(article.getPinnedAt() != null)
                         .viewCount(article.getViewCount())
                         .build())
                 .toList();
@@ -570,6 +609,7 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
                         .category(article.getCategoryId() == null ? null : categoryMap.get(article.getCategoryId()))
                         .tags(tagsByArticle.getOrDefault(article.getId(), List.of()))
                         .publishedAt(article.getPublishedAt())
+                        .pinned(article.getPinnedAt() != null)
                         .viewCount(article.getViewCount())
                         .createdAt(article.getCreatedAt())
                         .updatedAt(article.getUpdatedAt())

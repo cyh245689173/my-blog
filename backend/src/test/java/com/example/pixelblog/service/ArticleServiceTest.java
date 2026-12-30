@@ -27,6 +27,7 @@ import com.example.pixelblog.service.impl.ArticleServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -427,6 +428,66 @@ class ArticleServiceTest {
                 .isInstanceOfSatisfying(BusinessException.class,
                         e -> assertThat(e.getCode()).isEqualTo(ResultCode.NOT_FOUND.getCode()));
         verify(articleMapper, never()).deleteById(404L);
+    }
+
+    // ==================== 置顶 ====================
+
+    @Test
+    void pinArticle_whenNotPinned_shouldSetPinnedAt() {
+        when(articleMapper.selectById(1001L)).thenReturn(publishedArticle());
+        when(articleMapper.updateById(any(Article.class))).thenReturn(1);
+
+        articleService.pinArticle(1001L);
+
+        final ArgumentCaptor<Article> captor = ArgumentCaptor.forClass(Article.class);
+        verify(articleMapper).updateById(captor.capture());
+        assertThat(captor.getValue().getId()).isEqualTo(1001L);
+        assertThat(captor.getValue().getPinnedAt()).isNotNull();
+    }
+
+    @Test
+    void pinArticle_whenAlreadyPinned_shouldSkip() {
+        final Article pinned = publishedArticle();
+        pinned.setPinnedAt(LocalDateTime.of(2026, 12, 1, 10, 0));
+        when(articleMapper.selectById(1001L)).thenReturn(pinned);
+
+        articleService.pinArticle(1001L);
+
+        verify(articleMapper, never()).updateById(any(Article.class));
+    }
+
+    @Test
+    void unpinArticle_whenPinned_shouldClearPinnedAt() {
+        final Article pinned = publishedArticle();
+        pinned.setPinnedAt(LocalDateTime.of(2026, 12, 1, 10, 0));
+        when(articleMapper.selectById(1001L)).thenReturn(pinned);
+        when(articleMapper.updateById(any(Article.class))).thenReturn(1);
+
+        articleService.unpinArticle(1001L);
+
+        final ArgumentCaptor<Article> captor = ArgumentCaptor.forClass(Article.class);
+        verify(articleMapper).updateById(captor.capture());
+        assertThat(captor.getValue().getId()).isEqualTo(1001L);
+        assertThat(captor.getValue().getPinnedAt()).isNull();
+    }
+
+    @Test
+    void unpinArticle_whenNotPinned_shouldSkip() {
+        when(articleMapper.selectById(1001L)).thenReturn(publishedArticle());
+
+        articleService.unpinArticle(1001L);
+
+        verify(articleMapper, never()).updateById(any(Article.class));
+    }
+
+    @Test
+    void pinArticle_whenMissing_shouldThrowNotFound() {
+        when(articleMapper.selectById(404L)).thenReturn(null);
+
+        assertThatThrownBy(() -> articleService.pinArticle(404L))
+                .isInstanceOfSatisfying(BusinessException.class,
+                        e -> assertThat(e.getCode()).isEqualTo(ResultCode.NOT_FOUND.getCode()));
+        verify(articleMapper, never()).updateById(any(Article.class));
     }
 
     // ==================== 辅助 ====================

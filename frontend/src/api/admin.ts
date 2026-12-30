@@ -43,6 +43,14 @@ export function deleteAdminArticle(id: string): Promise<void> {
   return del<void>(`/admin/articles/${encodeURIComponent(id)}`)
 }
 
+export function pinAdminArticle(id: string): Promise<void> {
+  return put<void>(`/admin/articles/${encodeURIComponent(id)}/pin`)
+}
+
+export function unpinAdminArticle(id: string): Promise<void> {
+  return put<void>(`/admin/articles/${encodeURIComponent(id)}/unpin`)
+}
+
 // ==================== 分类管理 ====================
 
 export function fetchAdminCategories(): Promise<CategoryVO[]> {

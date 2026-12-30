@@ -62,4 +62,18 @@ public class AdminArticleController {
         articleService.deleteArticle(id);
         return RestResult.success();
     }
+
+    @Operation(summary = "置顶文章（记录置顶时间，多篇置顶按置顶时间倒序展示）")
+    @PutMapping("/{id}/pin")
+    public RestResult<Void> pin(@PathVariable final Long id) {
+        articleService.pinArticle(id);
+        return RestResult.success();
+    }
+
+    @Operation(summary = "取消置顶")
+    @PutMapping("/{id}/unpin")
+    public RestResult<Void> unpin(@PathVariable final Long id) {
+        articleService.unpinArticle(id);
+        return RestResult.success();
+    }
 }

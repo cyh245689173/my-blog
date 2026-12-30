@@ -72,6 +72,7 @@ function goArticle(): void {
     <!-- 内容 -->
     <div class="flex min-w-0 flex-1 flex-col p-5 md:w-1/2 md:px-8">
       <div class="post-meta">
+        <span v-if="article.pinned" class="post-pinned">📌 置顶</span>
         <span>📅 发布于 {{ formatDate(article.publishedAt) }}</span>
         <span>🔥 {{ article.viewCount }} 热度</span>
       </div>

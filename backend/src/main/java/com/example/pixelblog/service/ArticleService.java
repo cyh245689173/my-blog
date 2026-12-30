@@ -81,4 +81,14 @@ public interface ArticleService extends IService<Article> {
      * 删除文章（逻辑删除）
      */
     void deleteArticle(Long id);
+
+    /**
+     * 置顶文章（记录置顶时间；已置顶则忽略）
+     */
+    void pinArticle(Long id);
+
+    /**
+     * 取消置顶（清除置顶时间；未置顶则忽略）
+     */
+    void unpinArticle(Long id);
 }
