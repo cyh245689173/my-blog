@@ -1526,6 +1526,61 @@
     backdrop-filter: blur(12px);
   }
 
+  /* ---------- 计划左滑操作（PlanManageView） ---------- */
+  .plan-swipe {
+    position: relative;
+    overflow: hidden;
+    border-radius: 12px;
+  }
+
+  .plan-swipe-actions {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    width: 168px;
+  }
+
+  .plan-swipe-btn {
+    flex: 1;
+    border: 0;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: filter 0.2s;
+  }
+
+  .plan-swipe-btn:hover:not(:disabled) {
+    filter: brightness(1.1);
+  }
+
+  .plan-swipe-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .plan-swipe-complete {
+    background-color: var(--lightGreen);
+  }
+
+  .plan-swipe-delete {
+    background-color: var(--lightRed);
+  }
+
+  .plan-swipe-content {
+    position: relative;
+    transition: transform 0.25s ease;
+    touch-action: pan-y;
+    user-select: none;
+    cursor: grab;
+  }
+
+  .plan-swipe-content:active {
+    cursor: grabbing;
+  }
+
   /* ---------- 文章编辑：Markdown 左右分栏 ---------- */
   .md-editor {
     height: 560px;

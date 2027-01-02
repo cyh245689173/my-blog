@@ -17,6 +17,9 @@ import { toast } from '@/utils/toast'
 
 const PAGE_SIZE = 50
 
+/** 左滑露出的操作区宽度 */
+const ACTION_WIDTH = 168
+
 const TYPES: Array<{ value: PlanType; label: string; icon: string }> = [
   { value: 'YEAR', label: '年计划', icon: '🎯' },
   { value: 'MONTH', label: '月计划', icon: '📅' },
@@ -34,6 +37,8 @@ async function load(): Promise<void> {
   try {
     const result = await fetchAdminPlans({ type: activeType.value, page: 1, size: PAGE_SIZE })
     items.value = result.list
+    // 切换类型后重置所有滑动位置
+    Object.keys(offsets).forEach((key) => delete offsets[key])
   } catch (error) {
     toast(error instanceof Error ? error.message : '计划加载失败', 'error')
   } finally {
@@ -43,6 +48,59 @@ async function load(): Promise<void> {
 
 watch(activeType, () => void load())
 onMounted(() => void load())
+
+// ==================== 左滑操作（鼠标拖拽 / 触摸滑动） ====================
+const offsets = reactive<Record<string, number>>({})
+
+interface DragState {
+  startX: number
+  startOffset: number
+  dragging: boolean
+}
+
+const drag = ref<DragState | null>(null)
+
+function currentOffset(item: PlanVO): number {
+  return offsets[item.id] ?? 0
+}
+
+function onPointerDown(event: PointerEvent, item: PlanVO): void {
+  if (event.button !== 0) {
+    return
+  }
+  drag.value = { startX: event.clientX, startOffset: currentOffset(item), dragging: false }
+}
+
+function onPointerMove(event: PointerEvent, item: PlanVO): void {
+  const state = drag.value
+  if (!state) {
+    return
+  }
+  const delta = event.clientX - state.startX
+  if (!state.dragging && Math.abs(delta) > 4) {
+    state.dragging = true
+  }
+  if (state.dragging) {
+    offsets[item.id] = Math.min(0, Math.max(-ACTION_WIDTH, state.startOffset + delta))
+  }
+}
+
+function onPointerEnd(item: PlanVO): void {
+  const state = drag.value
+  if (!state) {
+    return
+  }
+  // 松手时超过一半则吸附打开，否则回弹关闭
+  offsets[item.id] = currentOffset(item) < -ACTION_WIDTH / 2 ? -ACTION_WIDTH : 0
+  drag.value = null
+}
+
+/** 点击内容区时收起已打开的项 */
+function onContentClick(item: PlanVO): void {
+  if (currentOffset(item) !== 0 && !drag.value?.dragging) {
+    offsets[item.id] = 0
+  }
+}
 
 // ==================== 新增 / 编辑 ====================
 const modalOpen = ref(false)
@@ -111,6 +169,7 @@ async function toggleComplete(item: PlanVO): Promise<void> {
       await completeAdminPlan(item.id)
       toast('已完成，继续加油！', 'success')
     }
+    offsets[item.id] = 0
     await load()
   } catch (error) {
     toast(error instanceof Error ? error.message : '操作失败，请稍后重试', 'error')
@@ -157,9 +216,9 @@ const activeTypeLabel = () => TYPES.find((item) => item.value === activeType.val
         v-for="tab in TYPES"
         :key="tab.value"
         type="button"
-        class="rounded-full px-4 py-1.5 text-sm font-medium transition-colors"
+        class="rounded-full px-4 py-1.5 text-[15px] font-medium transition-colors"
         :class="activeType === tab.value
-          ? 'bg-pixel-primary text-white shadow-[0_3px_10px_rgba(57,197,187,0.35)]'
+          ? 'bg-pixel-primary font-semibold text-white shadow-[0_3px_10px_rgba(57,197,187,0.35)]'
           : 'bg-white text-[color:var(--greyFont)] hover:text-pixel-primary'"
         @click="activeType = tab.value"
       >
@@ -167,51 +226,89 @@ const activeTypeLabel = () => TYPES.find((item) => item.value === activeType.val
       </button>
     </div>
 
-    <div v-if="loading" class="empty-card">加载中…</div>
-    <div v-else-if="items.length === 0" class="empty-card">
+    <div v-if="loading" class="empty-card text-base">加载中…</div>
+    <div v-else-if="items.length === 0" class="empty-card text-base">
       还没有{{ activeTypeLabel() }}，点击右上角「新增{{ activeTypeLabel() }}」制定一个吧。
     </div>
 
     <div v-else class="space-y-3">
-      <div v-for="item in items" :key="item.id" class="pixel-panel flex gap-4 p-4">
-        <!-- 完成勾选 -->
-        <button
-          type="button"
-          class="mt-0.5 h-6 w-6 shrink-0 rounded-full border-2 text-xs font-bold leading-none transition-colors"
-          :class="item.completedAt
-            ? 'border-pixel-success bg-pixel-success text-white'
-            : 'border-[#ccc] bg-white text-transparent hover:border-pixel-success'"
-          :aria-label="item.completedAt ? '取消完成' : '标记完成'"
-          :disabled="toggling"
-          @click="toggleComplete(item)"
-        >
-          ✓
-        </button>
+      <div v-for="item in items" :key="item.id" class="plan-swipe">
+        <!-- 左滑露出的操作按钮（底层） -->
+        <div class="plan-swipe-actions">
+          <button
+            type="button"
+            class="plan-swipe-btn plan-swipe-complete"
+            :disabled="toggling"
+            @click="toggleComplete(item)"
+          >
+            {{ item.completedAt ? '↩ 取消完成' : '✓ 完成' }}
+          </button>
+          <button
+            type="button"
+            class="plan-swipe-btn plan-swipe-delete"
+            @click="deleteTarget = item"
+          >
+            🗑 删除
+          </button>
+        </div>
 
-        <div class="flex min-w-0 flex-1 flex-col justify-between gap-3">
-          <div class="space-y-1">
-            <p
-              class="break-words text-sm font-semibold"
-              :class="item.completedAt
-                ? 'text-[color:var(--greyFont)] line-through'
-                : 'text-[color:var(--fontColor)]'"
-            >
-              {{ item.title }}
-            </p>
-            <p v-if="item.detail" class="break-words text-xs leading-relaxed text-[color:var(--greyFont)]">
-              {{ item.detail }}
-            </p>
-            <p class="text-xs text-[color:var(--maxGreyFont)]">
-              创建于 {{ formatDate(item.createdAt, true) }}
+        <!-- 计划内容（可左滑） -->
+        <div
+          class="plan-swipe-content pixel-panel flex gap-4 p-4"
+          :style="{ transform: `translateX(${currentOffset(item)}px)` }"
+          @pointerdown="onPointerDown($event, item)"
+          @pointermove="onPointerMove($event, item)"
+          @pointerup="onPointerEnd(item)"
+          @pointercancel="onPointerEnd(item)"
+          @click="onContentClick(item)"
+        >
+          <!-- 完成勾选（圆角方框） -->
+          <button
+            type="button"
+            class="mt-0.5 h-6 w-6 shrink-0 rounded-md border-2 text-xs font-bold leading-none transition-colors"
+            :class="item.completedAt
+              ? 'border-pixel-success bg-pixel-success text-white'
+              : 'border-[#c9ced6] bg-white text-transparent hover:border-pixel-success'"
+            :aria-label="item.completedAt ? '取消完成' : '标记完成'"
+            :disabled="toggling"
+            @click.stop="toggleComplete(item)"
+          >
+            ✓
+          </button>
+
+          <div class="flex min-w-0 flex-1 flex-col justify-between gap-3">
+            <div class="space-y-1.5">
+              <p
+                class="break-words text-base font-bold leading-snug"
+                :class="item.completedAt
+                  ? 'text-[color:var(--greyFont)] line-through'
+                  : 'text-[color:var(--fontColor)]'"
+              >
+                {{ item.title }}
+              </p>
+              <p
+                v-if="item.detail"
+                class="break-words text-sm leading-relaxed text-[color:var(--maxGreyFont)]"
+              >
+                {{ item.detail }}
+              </p>
+            </div>
+            <p class="text-[13px] text-[color:var(--greyFont)]">
+              🕐 创建于 {{ formatDate(item.createdAt, true) }}
               <template v-if="item.completedAt">
-                · <span class="text-pixel-success">✓ 完成于 {{ formatDate(item.completedAt, true) }}</span>
+                · <span class="font-medium text-pixel-success">✓ 完成于 {{ formatDate(item.completedAt, true) }}</span>
               </template>
             </p>
           </div>
-          <div class="flex gap-2">
-            <PixelButton size="sm" variant="ghost" @click="openEdit(item)">编辑</PixelButton>
-            <PixelButton size="sm" variant="danger" @click="deleteTarget = item">删除</PixelButton>
-          </div>
+
+          <!-- 编辑快捷入口 -->
+          <button
+            type="button"
+            class="shrink-0 self-center rounded-lg px-2 py-1 text-sm text-[color:var(--greyFont)] transition-colors hover:bg-[#e8faf7] hover:text-pixel-primary"
+            @click.stop="openEdit(item)"
+          >
+            ✏️
+          </button>
         </div>
       </div>
     </div>
