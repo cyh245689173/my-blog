@@ -10,6 +10,8 @@ import type {
   MediaVO,
   MomentSaveRequest,
   MomentVO,
+  PlanSaveRequest,
+  PlanVO,
   SettingsMap,
   TagSaveRequest,
   TagVO,
@@ -111,6 +113,34 @@ export function fetchAdminMedia(params: { page?: number; size?: number } = {}): 
 
 export function deleteAdminMedia(id: string): Promise<void> {
   return del<void>(`/admin/media/${encodeURIComponent(id)}`)
+}
+
+// ==================== 计划管理 ====================
+
+export function fetchAdminPlans(
+  params: { page?: number; size?: number; type?: string } = {},
+): Promise<PageResult<PlanVO>> {
+  return get<PageResult<PlanVO>>('/admin/plans', params)
+}
+
+export function createAdminPlan(payload: PlanSaveRequest): Promise<PlanVO> {
+  return post<PlanVO>('/admin/plans', payload)
+}
+
+export function updateAdminPlan(id: string, payload: PlanSaveRequest): Promise<PlanVO> {
+  return put<PlanVO>(`/admin/plans/${encodeURIComponent(id)}`, payload)
+}
+
+export function deleteAdminPlan(id: string): Promise<void> {
+  return del<void>(`/admin/plans/${encodeURIComponent(id)}`)
+}
+
+export function completeAdminPlan(id: string): Promise<void> {
+  return put<void>(`/admin/plans/${encodeURIComponent(id)}/complete`)
+}
+
+export function uncompleteAdminPlan(id: string): Promise<void> {
+  return put<void>(`/admin/plans/${encodeURIComponent(id)}/uncomplete`)
 }
 
 // ==================== 朋友圈管理 ====================

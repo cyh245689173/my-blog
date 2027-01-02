@@ -210,6 +210,26 @@ export interface MediaVO {
   createdAt: string
 }
 
+// ==================== 管理端计划 ====================
+
+export type PlanType = 'YEAR' | 'MONTH' | 'WEEK' | 'DAY'
+
+export interface PlanVO {
+  id: string
+  type: PlanType
+  title: string
+  detail: string | null
+  /** 完成时间（null=未完成） */
+  completedAt: string | null
+  createdAt: string
+}
+
+export interface PlanSaveRequest {
+  type: PlanType
+  title: string
+  detail?: string
+}
+
 // ==================== 朋友圈 ====================
 
 export interface MomentVO {

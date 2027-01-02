@@ -140,6 +140,12 @@ const routes: RouteRecordRaw[] = [
         component: () => import('@/views/admin/MomentManageView.vue'),
         meta: { title: '朋友圈管理', layout: 'blank', requiresAdmin: true },
       },
+      {
+        path: 'plans',
+        name: 'admin-plans',
+        component: () => import('@/views/admin/PlanManageView.vue'),
+        meta: { title: '计划管理', layout: 'blank', requiresAdmin: true },
+      },
     ],
   },
 

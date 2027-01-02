@@ -22,6 +22,7 @@ const navItems: AdminNavItem[] = [
   { label: '标签管理', to: '/admin/tags' },
   { label: '媒体库', to: '/admin/media' },
   { label: '朋友圈管理', to: '/admin/moments' },
+  { label: '计划管理', to: '/admin/plans' },
   { label: '站点设置', to: '/admin/settings' },
 ]
 
